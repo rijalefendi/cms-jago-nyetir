@@ -2,9 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 
 const isoDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const parseDate = (value: string) => new Date(`${value}T12:00:00`);
-const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Makassar', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-
-export function DatePicker(props: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+export function DatePicker({ timeZone = 'Asia/Makassar', ...props }: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> & { timeZone?: string }) {
+  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);

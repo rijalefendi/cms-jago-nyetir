@@ -18,6 +18,7 @@ export type FieldDef = {
   search?: boolean;
   enabledBy?: string;
   disabled?: boolean;
+  timeZone?: string;
 };
 export type Row = Record<string, any>;
 
@@ -97,7 +98,7 @@ export function Field({ f, row, error }: { f: FieldDef; row?: Row | null; error?
   if (f.type === 'date') {
     return <div className="form-field">
       {label}
-      <DatePicker id={id} name={f.key} aria-label={f.label} defaultValue={initial as string}
+      <DatePicker timeZone={f.timeZone} id={id} name={f.key} aria-label={f.label} defaultValue={initial as string}
         min={f.min} max={f.max} required={f.required} disabled={f.disabled} {...validation} />
       {feedback}
     </div>;

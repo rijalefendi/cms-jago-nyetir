@@ -8,7 +8,7 @@ const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 export const turnstileSiteKey = typeof siteKey === 'string' && siteKey.trim() ? siteKey.trim() : '';
 
 export type School = {
-  id: string; name: string; location: string | null; setup_complete: boolean;
+  id: string; name: string; location: string | null; timezone: string; setup_complete: boolean;
   role?: 'owner' | 'staff';
 };
 export type Api = (path: string, method?: string, body?: Record<string, unknown>) => Promise<any>;

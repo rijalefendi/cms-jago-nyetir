@@ -466,16 +466,19 @@ profileForm.querySelector('[name="weekday_closed"]').click();
 await tick();
 profileForm.querySelector('[name="weekday_open"]').value = '08:00';
 profileForm.querySelector('[name="weekday_close"]').value = '17:00';
+const sessionsBeforeTimezoneChange = JSON.parse(dom.window.localStorage.getItem('driving-school-demo-v1:radja')).sessions;
+profileForm.querySelector('[name="timezone"]').value = 'Asia/Jayapura';
 profileForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-for (let i = 0; i < 75 && !document.getElementById('main').textContent.includes('Profil lengkap'); i++) await tick();
-assert.match(document.getElementById('main').textContent, /Profil lengkap/);
+for (let i = 0; i < 75 && !document.getElementById('main').textContent.includes('Perubahan demo berhasil disimpan'); i++) await tick();
+assert.match(document.getElementById('main').textContent, /Perubahan demo berhasil disimpan/);
 assert.doesNotMatch(document.getElementById('main').textContent, /Akses mengikuti status terbaru dari server/);
 saved = JSON.parse(dom.window.localStorage.getItem('driving-school-demo-v1:radja'));
 assert.deepEqual(saved.schoolProfile, {
-  name: 'Sekolah Uji', location: 'Alamat contoh', setup_complete: true,
+  name: 'Sekolah Uji', location: 'Alamat contoh', timezone: 'Asia/Jayapura', setup_complete: true,
   weekday_closed: false, weekday_open: '08:00', weekday_close: '17:00',
   weekend_closed: true, weekend_open: null, weekend_close: null,
 });
+assert.deepEqual(saved.sessions, sessionsBeforeTimezoneChange, 'correcting timezone preserves session dates and times');
 document.querySelector('[data-page="dashboard"]').click();
 await tick();
 document.querySelector('[data-page="pengaturan"]').click();

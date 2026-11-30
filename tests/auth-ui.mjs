@@ -515,6 +515,7 @@ const newOwner = fixture({ initial: session(), url: 'http://localhost/dashboard/
 await waitFor(() => newOwner.document.querySelector('h1')?.textContent === 'Pengaturan Sekolah');
 assert.equal(newOwner.document.querySelector('h1').textContent, 'Pengaturan Sekolah');
 assert.ok(newOwner.document.querySelector('[name="name"]'));
+assert.deepEqual([...newOwner.document.querySelector('[name="timezone"]').options].map(option => option.value), ['', 'Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura']);
 assert.doesNotMatch(newOwner.document.body.textContent, /inbox undangan/i);
 assert.ok(newOwner.calls.every(([url]) => !url.startsWith('/api/v1/invitations')));
 newOwner.close();
@@ -541,14 +542,14 @@ const schoolForm = f.document.querySelector('.school-profile');
 assert.equal(schoolForm.noValidate, true, 'school settings use inline errors instead of browser tooltips');
 submit(f, { name: '', location: '', weekday_open: '', weekday_close: '' });
 await tick();
-for (const name of ['name', 'location', 'weekday_open', 'weekday_close']) {
+for (const name of ['name', 'location', 'timezone', 'weekday_open', 'weekday_close']) {
   const input = schoolForm.elements.namedItem(name);
   assert.equal(input.getAttribute('aria-invalid'), 'true', `${name} has a visible invalid state`);
   const feedback = f.document.getElementById(input.getAttribute('aria-describedby'));
   assert.ok(feedback?.classList.contains('field-error'), `${name} links to inline feedback`);
 }
 assert.equal(created, undefined, 'invalid settings are never sent');
-submit(f, { name: 'Sekolah', location: 'Samarinda', weekday_open: '08:00', weekday_close: '07:00' });
+submit(f, { name: 'Sekolah', location: 'Samarinda', timezone: 'Asia/Jayapura', weekday_open: '08:00', weekday_close: '07:00' });
 await tick();
 const closingTime = schoolForm.elements.namedItem('weekday_close');
 assert.equal(schoolForm.elements.namedItem('name').getAttribute('aria-invalid'), 'false');
@@ -580,9 +581,9 @@ await tick();
 assert.equal(openingTime.isConnected, false, 'reopening a day group remounts its inputs');
 assert.equal(schoolForm.elements.namedItem('weekday_open').getAttribute('aria-invalid'), 'false');
 assert.equal(schoolForm.elements.namedItem('weekday_close').getAttribute('aria-invalid'), 'true', 'only the missing time is marked');
-submit(f, { name: ' Sekolah ', location: ' Samarinda ', weekday_open: '08:00', weekday_close: '17:00' });
+submit(f, { name: ' Sekolah ', location: ' Samarinda ', timezone: 'Asia/Jayapura', weekday_open: '08:00', weekday_close: '17:00' });
 await waitFor(() => f.document.body.textContent.includes('berhasil disimpan') && f.document.querySelector('[name="name"]'));
-assert.deepEqual(created, { name: 'Sekolah', location: 'Samarinda', weekday: { open: '08:00', close: '17:00' }, weekend: { closed: true } });
+assert.deepEqual(created, { name: 'Sekolah', location: 'Samarinda', timezone: 'Asia/Jayapura', weekday: { open: '08:00', close: '17:00' }, weekend: { closed: true } });
 assert.match(f.document.body.textContent, /berhasil disimpan/);
 assert.match(f.document.querySelector('h1').textContent, /Pengaturan Sekolah/);
 assert.ok(f.document.querySelector('.setup-next-steps'), 'completed setup shows operational next steps');
@@ -831,7 +832,7 @@ const ownerInvite = fixture({ initial: session(), url: 'http://localhost/dashboa
 await waitFor(() => ownerInvite.calls.some(([url]) => url.includes('/invitations?')));
 assert.equal(ownerInvite.document.querySelectorAll('.invitation-panel').length, 1);
 assert.doesNotMatch(ownerInvite.document.body.textContent, /Budi Santoso|Data simulasi/);
-[...ownerInvite.document.querySelectorAll('button')].find(b => b.textContent === 'Tambah staff').click();
+[...ownerInvite.document.querySelectorAll('button')].find(b => b.textContent === 'Tambah staf').click();
 await waitFor(() => ownerInvite.document.querySelector('form'));
 const emailInput = ownerInvite.document.querySelector('[name="email"]');
 Object.getOwnPropertyDescriptor(ownerInvite.dom.window.HTMLInputElement.prototype, 'value').set.call(emailInput, 'staff@example.com');

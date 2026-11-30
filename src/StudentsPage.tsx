@@ -13,7 +13,7 @@ const config: ResourceConfig = {
   columns: [{ key: 'name', label: 'Murid', sortable: true }, { key: 'phone', label: 'Telepon' }, { key: 'package', label: 'Paket' }, { key: 'progress', label: 'Progres sesi' }, { key: 'status', label: 'Status' }, { key: 'next_session', label: 'Sesi berikutnya' }],
 };
 
-export function StudentsPage({ schoolId, api, onSchedule, onOpenPackages, onProgress }: { schoolId: string; api?: Api; onSchedule?: (student: Row, enrollmentId: string) => void; onOpenPackages?: () => void; onProgress?: (patch: { students?: boolean; packages?: boolean }) => void }) {
+export function StudentsPage({ schoolId, timeZone = 'Asia/Makassar', api, onSchedule, onOpenPackages, onProgress }: { schoolId: string; timeZone?: string; api?: Api; onSchedule?: (student: Row, enrollmentId: string) => void; onOpenPackages?: () => void; onProgress?: (patch: { students?: boolean; packages?: boolean }) => void }) {
   const [db, setDb] = useState(() => api ? { students: [], sessions: [] } : createDemoStore(localStorage).load(schoolId, seed));
   const [items, setItems] = useState<Row[]>([]);
   const [total, setTotal] = useState(0);
@@ -121,7 +121,7 @@ export function StudentsPage({ schoolId, api, onSchedule, onOpenPackages, onProg
         if (key === 'progress') return `${row.done}/${row.total} sesi`;
         if (key === 'status') return <Badge status={row.status} />;
         if (key === 'next_session') {
-          const next = db.sessions.filter((s: Row) => s.studentId === row.id && s.date >= isoDay() && !['Dibatalkan', 'Selesai'].includes(s.status)).sort((a: Row, b: Row) => `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`))[0];
+          const next = db.sessions.filter((s: Row) => s.studentId === row.id && s.date >= isoDay(new Date(), timeZone) && ['Menunggu konfirmasi', 'Terkonfirmasi'].includes(s.status)).sort((a: Row, b: Row) => `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`))[0];
           return next ? `${next.date}, ${next.start}` : 'Belum dijadwalkan';
         }
       }}
@@ -170,7 +170,7 @@ export function StudentsPage({ schoolId, api, onSchedule, onOpenPackages, onProg
             const done = e.completed_sessions;
             const booked = e.scheduled_sessions;
             const hasProgress = [done, booked, e.remaining_sessions, e.total_sessions].every(n => Number.isSafeInteger(n) && n >= 0) && done + booked + e.remaining_sessions === e.total_sessions;
-            const next = own.find(s => ['Menunggu konfirmasi', 'Terkonfirmasi'].includes(s.status) && `${s.session_date}T${s.start_time.slice(0, 5)}` >= new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Makassar', dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T'));
+            const next = own.find(s => ['Menunggu konfirmasi', 'Terkonfirmasi'].includes(s.status) && `${s.session_date}T${s.start_time.slice(0, 5)}` >= new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T'));
             return <section className="student-enrollment" key={e.id} aria-label={`Paket ${e.package_name}`}>
               <div className="student-enrollment-heading"><h4>{e.package_name}</h4><Badge status={e.status} /></div>
               <p className="student-package-meta">{e.total_sessions} pertemuan · {e.transmission} · {e.session_duration_minutes} menit</p>
@@ -182,7 +182,7 @@ export function StudentsPage({ schoolId, api, onSchedule, onOpenPackages, onProg
                 <div className="detail-row"><span>Belum dijadwalkan: </span><strong>{e.remaining_sessions}</strong></div>
               </> : <p className="notice" role="status">Progres belum tersedia dari server.</p>}
               {e.status !== 'Aktif' && <p className="student-package-meta">Paket ini tidak aktif untuk penjadwalan baru.</p>}
-              <div className="detail-row"><span>Sesi berikutnya</span><strong>{historyBusy ? 'Memuat…' : historyError ? 'Belum dapat dimuat' : next ? `${next.session_date}, ${next.start_time.slice(0, 5)} WITA` : 'Belum ada jadwal mendatang'}</strong></div>
+              <div className="detail-row"><span>Sesi berikutnya</span><strong>{historyBusy ? 'Memuat…' : historyError ? 'Belum dapat dimuat' : next ? `${next.session_date}, ${next.start_time.slice(0, 5)}` : 'Belum ada jadwal mendatang'}</strong></div>
             </section>;
           }) : <div className="instructor-empty"><strong>Belum ada paket</strong><p>Tambahkan paket di bawah untuk mencatat hak sesi murid.</p></div>}
           {enrollments.length > 0 && <p className="student-package-meta">Sesi menunggu konfirmasi dan terkonfirmasi mencadangkan kuota. Sesi dibatalkan atau tidak hadir tidak memakai kuota.</p>}
@@ -207,7 +207,7 @@ export function StudentsPage({ schoolId, api, onSchedule, onOpenPackages, onProg
         </section>
         <section className="student-detail-section" aria-labelledby="student-history-title" aria-busy={historyBusy}>
         <h3 id="student-history-title">Riwayat sesi</h3>
-        {historyBusy ? <div className="instructor-empty" role="status">Memuat riwayat sesi…</div> : historyError ? <div className="instructor-load-error" role="alert"><strong>{historyError}</strong><Button sm onClick={() => setHistoryRevision(n => n + 1)}>Coba lagi</Button></div> : sessions.length ? <ol className="student-session-history">{sessions.map(s => <li key={s.id}><div><strong>{s.session_date} · {s.start_time.slice(0, 5)}–{s.end_time.slice(0, 5)} WITA</strong><p>{enrollments.find(e => e.id === s.enrollment_id)?.package_name || (detailBusy || detailError ? 'Informasi paket belum dimuat' : 'Paket tidak tersedia')}</p></div><Badge status={s.status} /></li>)}</ol> : <div className="instructor-empty"><strong>Belum ada sesi</strong><p>Paket dapat dijadwalkan nanti melalui menu Jadwal.</p></div>}
+        {historyBusy ? <div className="instructor-empty" role="status">Memuat riwayat sesi…</div> : historyError ? <div className="instructor-load-error" role="alert"><strong>{historyError}</strong><Button sm onClick={() => setHistoryRevision(n => n + 1)}>Coba lagi</Button></div> : sessions.length ? <ol className="student-session-history">{sessions.map(s => <li key={s.id}><div><strong>{s.session_date} · {s.start_time.slice(0, 5)}–{s.end_time.slice(0, 5)}</strong><p>{enrollments.find(e => e.id === s.enrollment_id)?.package_name || (detailBusy || detailError ? 'Informasi paket belum dimuat' : 'Paket tidak tersedia')}</p>{s.cancellation_party && <p>Pembatal: {s.cancellation_party === 'student' ? 'Murid' : 'Sekolah'}</p>}{s.cancellation_note && <p>Catatan: {s.cancellation_note}</p>}</div><Badge status={s.status} /></li>)}</ol> : <div className="instructor-empty"><strong>Belum ada sesi</strong><p>Paket dapat dijadwalkan nanti melalui menu Jadwal.</p></div>}
         </section>
       </div>
     </Modal>}

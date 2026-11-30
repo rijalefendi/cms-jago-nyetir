@@ -13,7 +13,7 @@ const sessions = [
   { id: 's-wait', ...base, start_time: '09:00', end_time: '10:00', status: 'Menunggu konfirmasi' },
   { id: 's-conf', ...base, start_time: '10:30', end_time: '11:30', status: 'Terkonfirmasi' },
   { id: 's-done', ...base, start_time: '13:00', end_time: '14:00', status: 'Selesai' },
-  { id: 's-cancel', ...base, start_time: '15:00', end_time: '16:00', status: 'Dibatalkan' },
+  { id: 's-cancel', ...base, start_time: '15:00', end_time: '16:00', status: 'Dibatalkan', cancellation_party: null, cancellation_note: null },
   { id: 's-miss', ...base, start_time: '16:30', end_time: '17:30', status: 'Tidak hadir' },
 ];
 
@@ -55,26 +55,42 @@ await waitFor(() => f.document.querySelectorAll('.live-list article').length ===
 for (const final of ['Selesai', 'Dibatalkan', 'Tidak hadir']) {
   assert.equal(article(final).querySelector('.live-session-actions'), null, `${final} row must be read-only`);
 }
+assert.doesNotMatch(article('Dibatalkan').textContent, /Pembatal:|Catatan:/, 'legacy null cancellation details are omitted');
 for (const editable of ['Menunggu konfirmasi', 'Terkonfirmasi']) {
   assert.ok(buttonIn(article(editable), 'Ubah'), `${editable} row keeps edit`);
   assert.ok(buttonIn(article(editable), 'Batalkan sesi'), `${editable} row keeps cancel`);
 }
 
-// Successful cancel sends only the status and reloads the calendar.
+// Cancellation requires a party and can carry a note.
 let before = { cal: calendarLoads, enroll: enrollLoads };
 buttonIn(article('Terkonfirmasi'), 'Batalkan sesi').click();
+await waitFor(() => f.document.querySelector('[role="dialog"] form'));
+let cancelForm = f.document.querySelector('[role="dialog"] form');
+assert.ok(cancelForm, 'cancel opens a form');
+assert.equal(writes.length, 0);
+cancelForm.dispatchEvent(new f.dom.window.Event('submit', { bubbles: true, cancelable: true }));
+await waitFor(() => f.document.querySelector('[role="dialog"] [role="alert"]'));
+assert.equal(writes.length, 0, 'missing party does not write');
+assert.equal(cancelForm.elements.namedItem('cancellation_note').maxLength, 1000);
+cancelForm.elements.namedItem('cancellation_party').value = 'student';
+cancelForm.elements.namedItem('cancellation_note').value = 'Murid berhalangan';
+cancelForm.dispatchEvent(new f.dom.window.Event('submit', { bubbles: true, cancelable: true }));
 await waitFor(() => writes.length === 1);
 assert.equal(writes[0].url, '/api/v1/schools/school/sessions/s-conf');
-assert.deepEqual(writes[0].body, { status: 'Dibatalkan' });
+assert.deepEqual(writes[0].body, { status: 'Dibatalkan', cancellation_party: 'student', cancellation_note: 'Murid berhalangan' });
 await waitFor(() => calendarLoads === before.cal + 1);
-assert.equal(f.document.querySelector('[role="dialog"]'), null);
+await waitFor(() => !f.document.querySelector('[role="dialog"]'));
 
 // 409 session_status_locked on cancel: message + reload, no automatic retry.
 patchMode = 'locked';
 before = { cal: calendarLoads, enroll: enrollLoads };
 buttonIn(article('Menunggu konfirmasi'), 'Batalkan sesi').click();
+await waitFor(() => f.document.querySelector('[role="dialog"] form'));
+cancelForm = f.document.querySelector('[role="dialog"] form');
+cancelForm.elements.namedItem('cancellation_party').value = 'school';
+cancelForm.dispatchEvent(new f.dom.window.Event('submit', { bubbles: true, cancelable: true }));
 await waitFor(() => writes.length === 2);
-assert.deepEqual(writes[1].body, { status: 'Dibatalkan' });
+assert.deepEqual(writes[1].body, { status: 'Dibatalkan', cancellation_party: 'school' });
 await waitFor(() => calendarLoads === before.cal + 1);
 assert.match(f.document.querySelector('p[role="alert"]').textContent, /final.*tidak dapat diubah.*dimuat ulang/s);
 await tick();
@@ -154,6 +170,19 @@ await waitFor(() => writes.length === 6);
 await waitFor(() => /di luar jam operasional sekolah/.test(createForm.querySelector('.modal-foot .form-feedback')?.textContent || ''));
 assert.ok(f.document.querySelector('[role="dialog"]'), 'hours error keeps the editor open');
 assert.equal(createForm.elements.instructor_id.value, 'instructor', 'hours error keeps form input');
+
+buttonIn(createForm, 'Batal').click();
+await waitFor(() => !f.document.querySelector('[role="dialog"]'));
+patchMode = 'ok';
+buttonIn(article('Terkonfirmasi'), 'Ubah').click();
+const cancelEdit = await openEditForm();
+cancelEdit.elements.status.value = 'Dibatalkan';
+cancelEdit.elements.status.dispatchEvent(new f.dom.window.Event('change', { bubbles: true }));
+await waitFor(() => cancelEdit.elements.cancellation_party);
+cancelEdit.elements.cancellation_party.value = 'school';
+cancelEdit.dispatchEvent(new f.dom.window.Event('submit', { bubbles: true, cancelable: true }));
+await waitFor(() => writes.length === 7);
+assert.deepEqual(writes[6].body, { status: 'Dibatalkan', cancellation_party: 'school' });
 
 async function openEditForm() {
   await waitFor(() => f.document.querySelector('[role="dialog"]'));

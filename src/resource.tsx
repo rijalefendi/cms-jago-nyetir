@@ -241,7 +241,7 @@ export const instructorConfig: ResourceConfig = {
       !form.active &&
       assigned.some(
         (s: Row) =>
-          s.date >= isoDay() && !["Dibatalkan", "Selesai"].includes(s.status),
+          s.date >= isoDay(new Date(), db.timezone) && ["Menunggu konfirmasi", "Terkonfirmasi"].includes(s.status),
       )
     )
       return {
@@ -310,7 +310,7 @@ export const vehicleConfig: ResourceConfig = {
       !form.active &&
       assigned.some(
         (s: Row) =>
-          s.date >= isoDay() && !["Dibatalkan", "Selesai"].includes(s.status),
+          s.date >= isoDay(new Date(), db.timezone) && ["Menunggu konfirmasi", "Terkonfirmasi"].includes(s.status),
       )
     )
       return {
@@ -461,7 +461,7 @@ export function ResourceView({
             {["active", "scheduled", "expired"].includes(pricing.status) && (
               <>
                 <br />
-                {row.start_discount} – {row.end_discount} (WITA)
+                {row.start_discount} – {row.end_discount}
               </>
             )}
           </small>
@@ -794,7 +794,7 @@ export function DemoResourcePage({ page }: { page: string }) {
       dialog?.type === "form" && dialog.row
         ? db[config.collection].find((x: Row) => x.id === dialog.row!.id)
         : null;
-    const error = config.demoValidate(form, existing, db);
+    const error = config.demoValidate(form, existing, { ...db, timezone: db.schoolProfile?.timezone || school.timeZone });
     if (error) {
       setError(error.message, error.field);
       return;

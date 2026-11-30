@@ -68,7 +68,7 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
             typeof m.created_at !== "string",
         )
       )
-        throw Error("Respons staff tidak valid.");
+        throw Error("Respons staf tidak valid.");
       if (
         invitations.some(
           (row) =>
@@ -77,7 +77,7 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
             typeof row.expires_at !== "string",
         )
       )
-        throw Error("Respons aktivasi staff tidak valid.");
+        throw Error("Respons aktivasi staf tidak valid.");
       // shortcut: endpoint members dibatasi 1000 akun, pindah ke pagination server saat kontrak BE mendukungnya.
       setData([
         ...members
@@ -115,7 +115,7 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
       setPage(1);
     } catch (e) {
       setData(null);
-      setLoadError(e instanceof Error ? e.message : "Gagal memuat staff.");
+      setLoadError(e instanceof Error ? e.message : "Gagal memuat staf.");
     } finally {
       setLoading(false);
     }
@@ -131,18 +131,18 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
     try {
       if (kind === "remove") {
         await api(`/schools/${schoolId}/members/${id}`, "DELETE");
-        showToast("Akses staff dihapus.");
+        showToast("Akses staf dihapus.");
       }
       if (kind === "revoke") {
         await api(`${path}/${id}`, "DELETE");
-        showToast("Penambahan staff dibatalkan.");
+        showToast("Penambahan staf dibatalkan.");
       }
       if (kind === "create") {
         await api(path, "POST", { email: email.trim() });
         setCreating(false);
         setEmail("");
         showToast(
-          "Permintaan penambahan staff diterima. Minta staff memeriksa email.",
+          "Permintaan penambahan staf diterima. Minta staf memeriksa email.",
         );
       }
       setConfirm(null);
@@ -150,7 +150,7 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
     } catch (e) {
       const text =
         e instanceof ApiError && e.code === "account_already_registered"
-          ? "Email sudah terdaftar. Penambahan staff dengan akun lama belum didukung."
+          ? "Email sudah terdaftar. Penambahan staf dengan akun lama belum didukung."
           : e instanceof ApiError &&
               e.code === "invitation_delivery_not_configured"
             ? "Pengiriman email aktivasi belum dikonfigurasi. Hubungi pengelola layanan."
@@ -190,13 +190,13 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
         setCreating(true);
       }}
     >
-      Tambah staff
+      Tambah staf
     </Button>
   );
   return (
     <>
       <PageHeading
-        label="Staff"
+        label="Staf"
         actions={createButton}
       />
       {error && !creating && (
@@ -208,8 +208,8 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
         <div className="instructor-toolbar">
           <SearchField
             id="staffSearch"
-            placeholder="Cari email staff..."
-            ariaLabel="Cari staff"
+            placeholder="Cari email staf..."
+            ariaLabel="Cari staf"
             value={query}
             onChange={(value) => {
               setQuery(value);
@@ -220,7 +220,7 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
 
         {loading ? (
           <div role="status">
-            <span className="sr-only">Memuat staff...</span>
+            <div className="instructor-empty">Memuat staf…</div>
             <div
               className="instructor-table-scroll loading-skeleton"
               aria-hidden="true"
@@ -250,11 +250,11 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
         ) : data && !total ? (
           <EmptyState
             icon="users"
-            title={query.trim() ? "Staff tidak ditemukan" : "Belum ada staff"}
+            title={query.trim() ? "Staf tidak ditemukan" : "Belum ada staf"}
             description={
               query.trim()
                 ? "Coba kata pencarian lain."
-                : "Tambahkan staff untuk membantu mengelola sekolah."
+                : "Tambahkan staf untuk membantu mengelola sekolah."
             }
           />
         ) : (
@@ -292,12 +292,12 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
                           <Button
                             sm
                             variant="danger"
-                            aria-label={`${row.action === "remove" ? "Hapus staff" : "Batalkan penambahan"} ${row.email}`}
+                            aria-label={`${row.action === "remove" ? "Hapus staf" : "Batalkan penambahan"} ${row.email}`}
                             disabled={busy}
                             onClick={() => setConfirm(row)}
                           >
                             {row.action === "remove"
-                              ? "Hapus staff"
+                              ? "Hapus staf"
                               : "Batalkan"}
                           </Button>
                         )}
@@ -313,7 +313,7 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
           <div className="instructor-footer">
             <span>
               Menampilkan {total ? (page - 1) * 10 + 1 : 0}
-              {Math.min(page * 10, total) > (total ? (page - 1) * 10 + 1 : 0) && `–${Math.min(page * 10, total)}`} dari {total} staff
+              {Math.min(page * 10, total) > (total ? (page - 1) * 10 + 1 : 0) && `–${Math.min(page * 10, total)}`} dari {total} staf
             </span>
             <div className="instructor-pages">
               <button
@@ -339,8 +339,8 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
       </section>
       {creating && (
         <Modal
-          title="Tambah staff"
-          desc="Kirim email aktivasi untuk menambahkan staff baru."
+          title="Tambah staf"
+          desc="Kirim email aktivasi untuk menambahkan staf baru."
           onClose={() => {
             if (!busy) setCreating(false);
           }}
@@ -353,7 +353,7 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
           >
             <div className="modal-content">
               <div className="form-field">
-                <label htmlFor="invitation-email">Email staff</label>
+                <label htmlFor="invitation-email">Email staf</label>
                 <input
                   id="invitation-email"
                   name="email"
@@ -376,7 +376,7 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
                 Batal
               </Button>
               <Button type="submit" variant="primary" disabled={busy}>
-                {busy ? "Menyimpan..." : "Tambah staff"}
+                {busy ? "Menyimpan..." : "Tambah staf"}
               </Button>
             </div>
           </form>
@@ -386,17 +386,17 @@ export function Invitations({ api, schoolId }: { api: Api; schoolId: string }) {
         <ConfirmDialog
           title={
             confirm.action === "remove"
-              ? "Hapus akses staff?"
-              : "Batalkan penambahan staff?"
+              ? "Hapus akses staf?"
+              : "Batalkan penambahan staf?"
           }
           desc={confirm.email || "Email tidak tersedia"}
           body={
             confirm.action === "remove"
-              ? "Staff tidak lagi dapat mengakses sekolah. Akun dan data operasional tetap tersimpan."
+              ? "Staf tidak lagi dapat mengakses sekolah. Akun dan data operasional tetap tersimpan."
               : "Tautan aktivasi ini tidak lagi dapat digunakan untuk mengakses sekolah."
           }
           confirmLabel={
-            confirm.action === "remove" ? "Hapus staff" : "Batalkan penambahan"
+            confirm.action === "remove" ? "Hapus staf" : "Batalkan penambahan"
           }
           confirmAction={
             confirm.action === "remove" ? "remove-staff" : "revoke-staff"

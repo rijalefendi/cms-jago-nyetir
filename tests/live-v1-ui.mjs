@@ -297,8 +297,12 @@ assert.equal(form.querySelector('[aria-label="Murid dan paket"]').disabled, true
 button('Batal').click();
 await tick();
 button('Batalkan sesi').click();
+await waitFor(() => f.document.querySelector('[role="dialog"] form'));
+const cancelForm = f.document.querySelector('[role="dialog"] form');
+cancelForm.elements.namedItem('cancellation_party').value = 'student';
+cancelForm.dispatchEvent(new f.dom.window.Event('submit', { bubbles: true, cancelable: true }));
 await waitFor(() => writes.length === 5);
-assert.deepEqual(writes[4][1], { status: 'Dibatalkan' });
+assert.deepEqual(writes[4][1], { status: 'Dibatalkan', cancellation_party: 'student' });
 await tick();
 assert.equal(button('Reset filter').disabled, true);
 const statusFilter = f.document.querySelector('[aria-label="Filter status jadwal"]');

@@ -1,7 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDemoStore } from '../src/demoStore.mjs';
-import { seed } from '../src/seed.mjs';
+import { seed, isoDay } from '../src/seed.mjs';
+
+test('school dates follow all three Indonesian time zones around midnight', () => {
+  const instant = new Date('2026-11-30T16:30:00Z');
+  assert.equal(isoDay(instant, 'Asia/Jakarta'), '2026-11-30');
+  assert.equal(isoDay(instant, 'Asia/Makassar'), '2026-12-01');
+  assert.equal(isoDay(instant, 'Asia/Jayapura'), '2026-12-01');
+  assert.equal(isoDay(new Date('2026-11-30T15:30:00Z'), 'Asia/Jayapura'), '2026-12-01');
+  assert.equal(isoDay(new Date('2026-11-30T15:30:00Z'), 'Asia/Makassar'), '2026-11-30');
+});
 
 test('older demo records gain packages without losing students or their session allowance', () => {
   const old = seed();

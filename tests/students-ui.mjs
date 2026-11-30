@@ -14,7 +14,7 @@ let missingCreatedId = false;
 const history = [
   { id: 'old', student_id: 'student-10', enrollment_id: 'enrollment', session_date: '2020-01-01', start_time: '09:00', end_time: '10:00', status: 'Selesai' },
   { id: 'next', student_id: 'student-10', enrollment_id: 'enrollment', session_date: '2099-01-01', start_time: '09:00', end_time: '10:00', status: 'Terkonfirmasi' },
-  { id: 'cancel', student_id: 'student-10', enrollment_id: 'enrollment', session_date: '2099-01-02', start_time: '09:00', end_time: '10:00', status: 'Dibatalkan' },
+  { id: 'cancel', student_id: 'student-10', enrollment_id: 'enrollment', session_date: '2099-01-02', start_time: '09:00', end_time: '10:00', status: 'Dibatalkan', cancellation_party: 'student', cancellation_note: 'Murid berhalangan' },
   { id: 'absent', student_id: 'student-10', enrollment_id: 'enrollment', session_date: '2099-01-03', start_time: '09:00', end_time: '10:00', status: 'Tidak hadir' },
 ];
 const f = fixture({ initial: session(), url: 'http://localhost/dashboard/students', fetch: async (url, options) => {
@@ -91,6 +91,8 @@ assert.match(dialogText(), /Belum dijadwalkan: 4/);
 assert.match(dialogText(), /2099-01-01/);
 assert.match(dialogText(), /2020-01-01/);
 assert.match(dialogText(), /Tidak hadir/);
+assert.match(dialogText(), /Pembatal: Murid/);
+assert.match(dialogText(), /Catatan: Murid berhalangan/);
 assert.match(dialogText(), /Paket halaman kedua/);
 assert.ok(f.calls.some(([url]) => url.includes('/sessions?') && url.includes('page=2')));
 f.document.querySelector('[role="dialog"] [aria-label="Tutup dialog"]').click();

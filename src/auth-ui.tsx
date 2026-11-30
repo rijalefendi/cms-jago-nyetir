@@ -243,7 +243,7 @@ function SchoolWorkspace({ userId, userEmail }: { userId: string; userEmail?: st
   const [settings, setSettings] = useState(() => pageFromUrl() === 'settings');
   const [operationPage, setOperationPage] = useState(() => pageFromUrl() === 'settings' ? 'students' : pageFromUrl());
   const [showCreate, setShowCreate] = useState(() => pageFromUrl() === 'settings');
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
   const [progress, markProgress] = useOnboardingProgress(school?.id);
@@ -298,7 +298,7 @@ function SchoolWorkspace({ userId, userEmail }: { userId: string; userEmail?: st
       setSettings(page === 'settings');
       setShowCreate(page === 'settings');
       setOperationPage(page === 'settings' ? 'home' : page);
-      setSaved(false);
+      setSaved(0);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -311,7 +311,7 @@ function SchoolWorkspace({ userId, userEmail }: { userId: string; userEmail?: st
     setShowCreate(page === 'settings');
     if (page !== 'settings') setOperationPage(page);
     else if (operationPage === 'not-found') setOperationPage('home');
-    setSaved(false);
+    setSaved(0);
   }
   async function logout() {
     if (loggingOut) return;
@@ -330,21 +330,28 @@ function SchoolWorkspace({ userId, userEmail }: { userId: string; userEmail?: st
   if (!loading && !error && !locked && !settings) return <LiveApp school={school!} api={api} initialPage={operationPage} userEmail={userEmail} onNavigate={navigate} loggingOut={loggingOut} onLogout={logout} progress={progress} markProgress={markProgress} />;
   return <DashboardShell school={school} page={loading ? 'home' : 'settings'} userEmail={userEmail} locked={loading || !!error || locked} loggingOut={loggingOut} onLogout={logout} onNavigate={navigate}>
     {loading ? <><HomeHeading busy /><HomeMetricsSkeleton /></> : error ? <section className="panel panel-pad"><p id="setup-reason" role="alert">{error}</p><button className="btn btn-primary" onClick={load}>Coba lagi</button>{unauthorized && <button className="btn btn-quiet" onClick={logout}>Masuk ulang</button>}</section>
-      : <><div className="page-heading"><div><h1>Pengaturan Sekolah</h1><p className="page-sub">{school ? 'Profil dan jam operasional sekolah dalam WITA.' : 'Buat sekolah dengan mengisi profil dan jam operasional (WITA).'}</p></div></div>
+      : <><div className="page-heading"><div><h1>Pengaturan Sekolah</h1><p className="page-sub">{school ? 'Profil dan jam operasional sekolah.' : 'Buat sekolah dengan mengisi profil dan jam operasional.'}</p></div></div>
         {locked ? <p id="setup-reason" className="notice">Lengkapi data sekolah terlebih dahulu untuk mengakses menu operasional.</p>
           : <OnboardingGuide settings progress={progress} onNavigate={navigate} />}
-        <SchoolProfile showHeading={false} key={school?.id || 'new'} school={school} api={api} saved={saved} onSaved={async () => { setSettings(true); setSaved(true); await load(); }} retryAccess={() => setAttempt(n => n + 1)} />
+        <SchoolProfile showHeading={false} key={school?.id || 'new'} school={school} api={api} saved={saved} onSaved={async () => { setSettings(true); await load(); setSaved(Date.now()); }} retryAccess={() => setAttempt(n => n + 1)} />
       </>}
   </DashboardShell>;
 }
 
-export function SchoolProfile({ school, api, saved, onSaved, retryAccess, showHeading = true, successMessage = 'Perubahan berhasil disimpan.' }: { school: School | null; api: Api; saved: boolean; onSaved: () => Promise<void>; retryAccess: () => void; showHeading?: boolean; successMessage?: string }) {
+export function SchoolProfile({ school, api, saved, onSaved, retryAccess, showHeading = true, successMessage = 'Perubahan berhasil disimpan.' }: { school: School | null; api: Api; saved: number; onSaved: () => Promise<void>; retryAccess: () => void; showHeading?: boolean; successMessage?: string }) {
   const fieldPrefix = React.useId();
   const submitted = useRef(false);
   const [profile, setProfile] = useState<Record<string, any> | null>(school ? null : {});
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [showSaved, setShowSaved] = useState(false);
+  useEffect(() => {
+    if (!saved) { setShowSaved(false); return; }
+    setShowSaved(true);
+    const timer = setTimeout(() => setShowSaved(false), 5000);
+    return () => clearTimeout(timer);
+  }, [saved]);
   const [attempt, setAttempt] = useState(0);
   const pending = useRef(false);
   useEffect(() => {
@@ -363,6 +370,7 @@ export function SchoolProfile({ school, api, saved, onSaved, retryAccess, showHe
     const errors: Record<string, string> = {};
     if (!String(data.get('name') || '').trim()) errors.name = 'Nama sekolah wajib diisi.';
     if (!String(data.get('location') || '').trim()) errors.location = 'Alamat wajib diisi.';
+    if (!['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'].includes(String(data.get('timezone') || ''))) errors.timezone = 'Pilih zona waktu sekolah.';
     for (const group of ['weekday', 'weekend']) {
       if (data.has(`${group}_closed`)) continue;
       for (const [suffix, label] of [['open', 'buka'], ['close', 'tutup']]) {
@@ -400,16 +408,16 @@ export function SchoolProfile({ school, api, saved, onSaved, retryAccess, showHe
     const weekday = hours('weekday'), weekend = hours('weekend');
     pending.current = true; setBusy(true); setError('');
     try {
-      const id = await api(school ? `/schools/${school.id}/settings` : '/schools', school ? 'PUT' : 'POST', { name, location, weekday, weekend });
+      const id = await api(school ? `/schools/${school.id}/settings` : '/schools', school ? 'PUT' : 'POST', { name, location, timezone: String(data.get('timezone')), weekday, weekend });
       if (typeof id !== 'string' || !id) throw Error('Respons penyimpanan tidak valid. Periksa data sebelum mencoba lagi.');
       await onSaved();
     } catch (error) { setError(message(error)); }
     finally { pending.current = false; setBusy(false); }
   }
   return <section className="panel panel-pad">
-    {showHeading && <><h2>Pengaturan Sekolah</h2><p>{school ? 'Semua jam dalam WITA (Asia/Makassar).' : 'Buat sekolah dengan mengisi profil dan jam operasional (WITA).'}</p></>}
-    {school && <p role="status" className="notice">{school.setup_complete ? 'Profil lengkap.' : 'Profil belum lengkap. Isi semua kolom wajib.'}</p>}
-    {saved && <p role="status">{successMessage}</p>}
+    {showHeading && <><h2>Pengaturan Sekolah</h2><p>{school ? 'Profil dan jam operasional sekolah.' : 'Buat sekolah dengan mengisi profil dan jam operasional.'}</p></>}
+    {school && !school.setup_complete && <p role="status" className="notice">Profil belum lengkap. Isi semua kolom wajib.</p>}
+    {showSaved && <p role="status">{successMessage}</p>}
     {school && !canSave && <p className="notice">{!school.setup_complete && 'Owner perlu melengkapi data sekolah. '}{school.role === 'staff' ? 'Anda hanya dapat membaca pengaturan.' : 'Role akun belum tersedia dari server; akses simpan belum dapat diverifikasi.'}{!school.role && <button className="btn btn-quiet" onClick={retryAccess}>Coba lagi</button>}</p>}
     {error && <p role="alert" className="notice form-feedback">{error}</p>}
     {!profile ? error ? <button className="btn btn-quiet" onClick={() => setAttempt(n => n + 1)}>Coba lagi</button> : <p role="status">Memuat profil sekolah…</p>
@@ -424,6 +432,8 @@ export function SchoolProfile({ school, api, saved, onSaved, retryAccess, showHe
         <label className="form-field">Alamat<input name="location" defaultValue={profile.location || ''} required
           aria-invalid={Boolean(fieldErrors.location)} aria-describedby={fieldErrors.location ? `${fieldPrefix}-location-error` : undefined} />
           {fieldErrors.location && <small className="field-error" id={`${fieldPrefix}-location-error`}>{fieldErrors.location}</small>}</label>
+        <label className="form-field span-2 school-timezone">Zona waktu<select name="timezone" defaultValue={profile.timezone || ''} required aria-invalid={Boolean(fieldErrors.timezone)} aria-describedby={fieldErrors.timezone ? `${fieldPrefix}-timezone-error` : undefined}><option value="">Pilih zona waktu</option><option value="Asia/Jakarta">WIB — Indonesia Barat</option><option value="Asia/Makassar">WITA — Indonesia Tengah</option><option value="Asia/Jayapura">WIT — Indonesia Timur</option></select>{fieldErrors.timezone && <small className="field-error" id={`${fieldPrefix}-timezone-error`}>{fieldErrors.timezone}</small>}</label>
+        <h3 className="school-hours-heading">Jam operasional</h3>
         <Hours group="weekday" label="Senin–Jumat" profile={profile} errors={fieldErrors} fieldPrefix={fieldPrefix} />
         <Hours group="weekend" label="Sabtu–Minggu" profile={profile} errors={fieldErrors} fieldPrefix={fieldPrefix} />
         {fieldErrors.hours && <small className="field-error hours-error" id={`${fieldPrefix}-hours-error`}>{fieldErrors.hours}</small>}

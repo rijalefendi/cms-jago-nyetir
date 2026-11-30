@@ -3,6 +3,7 @@ import { IconSprite } from "./IconSprite";
 import type { School } from "./auth";
 import { Icon } from "./ui";
 import { BrandIcon } from "./BrandIcon";
+import { SupportModal } from "./SupportModal";
 
 const groups = [
   {
@@ -53,6 +54,7 @@ export function DashboardShell({
   const roleLabel = demo ? undefined : school?.role === "owner" ? "Owner" : school?.role === "staff" ? "Staff" : undefined;
   const accountInitial = userEmail?.slice(0, 1).toUpperCase();
   const [open, setOpen] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
   const localSidebarState = useState(false);
   const [collapsed, setCollapsed] = useContext(SidebarState) ?? localSidebarState;
   const toggle = useRef<HTMLButtonElement>(null);
@@ -163,13 +165,31 @@ export function DashboardShell({
               {link("settings", "Pengaturan", "settings")}
             </div>}
           </nav>
-          {userEmail && <div className="sidebar-account">
-            {accountInitial && <span className="avatar neutral" aria-hidden="true">{accountInitial}</span>}
-            <span className="sidebar-account-info">
-              <span className="sidebar-account-email">{userEmail}</span>
-              {roleLabel && <small>{roleLabel}</small>}
-            </span>
-          </div>}
+          <div className="sidebar-utility">
+            <div className="sidebar-utility-group">
+              <button
+                type="button"
+                className="nav-link"
+                data-action="open-support"
+                aria-label="Bantuan & Masukan"
+                title="Bantuan & Masukan"
+                onClick={() => {
+                  setOpen(false);
+                  setSupportOpen(true);
+                }}
+              >
+                <Icon name="message" />
+                <span>Bantuan & Masukan</span>
+              </button>
+            </div>
+            {userEmail && <div className="sidebar-account">
+              {accountInitial && <span className="avatar neutral" aria-hidden="true">{accountInitial}</span>}
+              <span className="sidebar-account-info">
+                <span className="sidebar-account-email">{userEmail}</span>
+                {roleLabel && <small>{roleLabel}</small>}
+              </span>
+            </div>}
+          </div>
         </aside>
         <div className="app-body">
           <header className="topbar">
@@ -210,6 +230,15 @@ export function DashboardShell({
           {(demo || !school || school.role === "owner") && link("settings", "Pengaturan", "settings", true)}
         </nav>
       </div>
+      {supportOpen && (
+        <SupportModal
+          school={school}
+          userEmail={userEmail}
+          pageTitle={page === "invitations" ? "Staf" : title}
+          demo={Boolean(demo)}
+          onClose={() => setSupportOpen(false)}
+        />
+      )}
     </div>
   );
 }
