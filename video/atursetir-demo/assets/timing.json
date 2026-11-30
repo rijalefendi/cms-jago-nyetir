@@ -1,0 +1,36 @@
+{
+  "jadwalStart": 1.348,
+  "jadwalOpenClick": 4.958,
+  "bentrok": 8.238,
+  "jadwalRetryStart": 13.271,
+  "tersimpan": 15.339,
+  "ayuRowBox": {
+    "x": 276,
+    "y": 498,
+    "width": 898,
+    "height": 83.09375
+  },
+  "jadwalEnd": 20.713,
+  "muridStart": 21.451,
+  "muridScroll": 26.813,
+  "muridEnd": 34.135,
+  "berandaStart": 34.629,
+  "berandaClickOverdue": 38.569,
+  "berandaDone": 42.25,
+  "berandaEnd": 46.781,
+  "clips": {
+    "jadwal": {
+      "openClick": 3.61,
+      "bentrok": 6.89,
+      "retryStart": 11.923,
+      "tersimpan": 13.991
+    },
+    "murid": {
+      "scroll": 5.362
+    },
+    "beranda": {
+      "clickOverdue": 3.94,
+      "done": 7.621
+    }
+  }
+}

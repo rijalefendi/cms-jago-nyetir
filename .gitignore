@@ -7,3 +7,15 @@ dist/
 .gomodcache/
 .npm-cache/
 be-jago-nyetir/
+video/**/.hyperframes/
+video/**/snapshots/
+video/**/render-review/
+video/**/tools/
+video/**/*.webm
+video/**/fixture.js
+video/**/fixture.css
+video/**/render.mp4
+video/**/preview-render.mp4
+video/**/check.json
+video/**/check-progress.log
+video/**/run-hf.ps1

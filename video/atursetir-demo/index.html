@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo AturSetir</title>
+  <script src="assets/gsap.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f7f6f3; font-family: system-ui, sans-serif; color: #212121; }
+    #atursetir-demo { position: relative; width: 100%; height: 100%; overflow: hidden; background: #f7f6f3; }
+    .brand { position: absolute; top: 61px; left: 72px; display: flex; align-items: center; gap: 15px; font-size: 34px; font-weight: 800; letter-spacing: -.045em; }
+    .brand img { width: 48px; height: 48px; }
+    .example { position: absolute; z-index: 5; left: 72px; bottom: 61px; background: #fff3be; border-radius: 7px; padding: 12px 19px; font-size: 30px; font-weight: 700; }
+    .copy { position: absolute; z-index: 2; top: 224px; left: 72px; width: 418px; }
+    .copy h1, .copy h2, .end h2 { margin: 0; font-size: 75px; font-weight: 800; letter-spacing: -.07em; line-height: .99; text-wrap: balance; }
+    .copy p { margin: 26px 0 0; color: #434442; font-size: 35px; font-weight: 520; line-height: 1.24; letter-spacing: -.035em; }
+    .intro-copy { top: 324px; width: 536px; }
+    .intro-copy h1 { font-size: 94px; letter-spacing: -.06em; }
+    .intro-copy p { max-width: 430px; font-size: 37px; }
+    .copy .chapter { margin: 0 0 22px; font-size: 30px; font-weight: 800; color: #626464; letter-spacing: .09em; text-transform: uppercase; }
+    .copy .line { display: block; }
+    .copy .lead { position: relative; }
+    .stage { position: absolute; z-index: 1; top: 112px; left: 520px; width: 1328px; height: 864px; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 17px 48px #21212125; outline: 2px solid #e7e2d8; }
+    #video-jadwal { transform-origin: 50% 68%; }
+    .stage > video, .stage > img { position: absolute; display: block; width: 100%; height: 100%; }
+    .intro-stage { top: 120px; left: 620px; width: 1228px; height: 798.2px; }
+    .proof { position: absolute; z-index: 4; top: 662px; left: 72px; width: 405px; }
+    .proof > div { border-top: 3px solid #e7e2d8; padding: 16px 0 0; }
+    .proof strong { display: block; font-size: 46px; line-height: 1.01; letter-spacing: -.055em; }
+    .proof p { margin: 12px 0 0; font-size: 31px; font-weight: 570; line-height: 1.19; color: #434442; }
+    .proof.alert strong { color: #901e15; }
+    .proof.saved strong { color: #155b3a; }
+    .home-proof { top: 718px; }
+    .focus-stage { top: 105px; left: 680px; width: 1088px; height: 884px; }
+    .focus-stage > video { width: 1740px; height: 1131px; left: -326px; top: -36px; }
+    .detail-copy { top: 192px; width: 548px; }
+    .detail-copy h2 { max-width: 467px; }
+    .quota { display: grid; gap: 7px; margin: 32px 0 0; padding: 0; }
+    .quota > div { display: flex; align-items: baseline; gap: 19px; width: max-content; border-bottom: 2px solid #e7e2d8; padding: 5px 0 8px; }
+    .quota dt { order: 2; font-size: 39px; font-weight: 650; letter-spacing: -.045em; }
+    .quota dd { order: 1; width: 55px; margin: 0; font-size: 66px; font-weight: 820; letter-spacing: -.06em; line-height: 1; }
+    .quota > div:last-child { border-color: #ffd21a; }
+    #video-beranda { transform-origin: 78% 36%; }
+    .end { position: absolute; z-index: 6; inset: 0; background: #ffd21a; }
+    .end-brand { position: absolute; top: 219px; left: 128px; display: flex; align-items: center; gap: 27px; font-size: 72px; font-weight: 850; letter-spacing: -.07em; }
+    .end-brand img { width: 92px; height: 92px; }
+    .end h2 { position: absolute; top: 414px; left: 125px; width: 1510px; font-size: 118px; text-wrap: initial; line-height: 1.02; }
+    .end h2 span { display: block; }
+    .end-rule { position: absolute; left: 133px; top: 382px; width: 244px; height: 5px; background: #212121; transform-origin: left center; }
+  </style>
+</head>
+<body>
+  <main id="atursetir-demo" data-composition-id="atursetir-demo" data-start="0" data-duration="55" data-width="1920" data-height="1080" data-fps="30">
+    <div id="opening" class="clip" data-composition-id="opening" data-composition-src="compositions/opening.html" data-start="0" data-duration="5" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="scheduling" class="clip" data-composition-id="scheduling" data-composition-src="compositions/scheduling.html" data-start="5" data-duration="19" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="student" class="clip" data-composition-id="student" data-composition-src="compositions/student.html" data-start="24" data-duration="12" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="home" class="clip" data-composition-id="home" data-composition-src="compositions/home.html" data-start="36" data-duration="14" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="outro" class="clip" data-composition-id="outro" data-composition-src="compositions/outro.html" data-start="50" data-duration="5" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+  </main>
+  <script>window.__timelines ??= {}; window.__timelines["atursetir-demo"] = gsap.timeline({ paused: true });</script>
+</body>
+</html>

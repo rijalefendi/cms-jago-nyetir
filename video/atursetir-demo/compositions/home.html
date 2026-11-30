@@ -1,0 +1,28 @@
+<template>
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="home" data-width="1920" data-height="1080">
+    <div class="brand"><img src="assets/mark-gold.svg" alt="">AturSetir</div>
+    <div class="example">Data contoh</div>
+
+    <div class="stage">
+      <video class="clip" id="video-beranda" data-layout-allow-overflow src="assets/beranda.mp4" muted playsinline data-start="0" data-duration="14" data-track-index="0"></video>
+    </div>
+    <section class="copy">
+      <div class="lead"><p class="chapter">Beranda</p><h2><span class="line">Tahu mana</span><span class="line">yang perlu</span><span class="line">dicek.</span></h2><p>Klik sesi lewat untuk langsung diperbarui.</p></div>
+    </section>
+
+    <div id="overdue-alert" class="proof alert home-proof clip" data-start="0" data-duration="7.6" data-track-index="4"><div><strong>1 sesi lewat</strong><p>Belum ditutup sejak kemarin.</p></div></div>
+    <div id="overdue-resolved" class="proof saved home-proof clip" data-start="7.6" data-duration="6.4" data-track-index="4"><div><strong>Ditandai Selesai</strong><p>Status diperbarui dan terkunci.</p></div></div>
+  </div>
+  <script>
+    (() => {
+      const timeline = gsap.timeline({ paused: true });
+      timeline.fromTo("#root .lead", { y: 20, opacity: .7 }, { y: 0, opacity: 1, duration: .48, ease: "power3.out" }, 0);
+      timeline.fromTo("#overdue-alert > div", { x: -20, opacity: .65 }, { x: 0, opacity: 1, duration: .36, ease: "power2.out" }, 0);
+      timeline.to("#video-beranda", { scale: 1.24, duration: .58, ease: "power2.inOut" }, 1.5);
+      timeline.to("#video-beranda", { scale: 1, duration: .56, ease: "power2.inOut" }, 7.45);
+      timeline.fromTo("#overdue-resolved > div", { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: .36, ease: "power2.out" }, 7.6);
+      window.__timelines["home"] = timeline;
+    })();
+  </script>
+</template>

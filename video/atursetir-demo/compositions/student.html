@@ -1,0 +1,30 @@
+<template>
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="student" data-width="1920" data-height="1080">
+    <div class="brand"><img src="assets/mark-gold.svg" alt="">AturSetir</div>
+    <div class="example">Data contoh</div>
+
+    <div class="stage focus-stage">
+      <video class="clip" id="video-murid" data-layout-allow-overflow src="assets/murid.mp4" muted playsinline data-start="0" data-duration="12" data-track-index="0"></video>
+    </div>
+    <section class="copy detail-copy">
+      <div class="lead">
+        <p class="chapter">Detail murid</p><h2>Sisa sesi langsung terlihat.</h2>
+        <dl class="quota">
+          <div><dt>Selesai</dt><dd>2</dd></div>
+          <div><dt>Terjadwal</dt><dd>1</dd></div>
+          <div><dt>Belum dijadwalkan</dt><dd>3</dd></div>
+        </dl>
+      </div>
+    </section>
+  </div>
+  <script>
+    (() => {
+      const timeline = gsap.timeline({ paused: true });
+      timeline.fromTo("#root .lead", { y: 20, opacity: .7 }, { y: 0, opacity: 1, duration: .48, ease: "power3.out" }, 0);
+      timeline.fromTo("#root .quota > div", { x: -14, opacity: 0 }, { x: 0, opacity: 1, duration: .36, stagger: .13, ease: "power2.out" }, .48);
+      timeline.to("#video-murid", { y: -210, duration: .68, ease: "power2.inOut" }, 5.3);
+      window.__timelines["student"] = timeline;
+    })();
+  </script>
+</template>

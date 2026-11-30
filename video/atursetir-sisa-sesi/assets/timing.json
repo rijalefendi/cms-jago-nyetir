@@ -1,0 +1,31 @@
+{
+  "clipStart": 2.279,
+  "openClick": 2.956,
+  "modalLoaded": 3.217,
+  "selesaiBox": {
+    "x": 325,
+    "y": 342.8125,
+    "width": 550,
+    "height": 37.59375
+  },
+  "belumBox": {
+    "x": 325,
+    "y": 455.59375,
+    "width": 550,
+    "height": 37.59375
+  },
+  "scrollStart": 8.501,
+  "cancelBox": {
+    "x": 325,
+    "y": 553.390625,
+    "width": 550,
+    "height": 106.734375
+  },
+  "historyListBox": {
+    "x": 325,
+    "y": 424.109375,
+    "width": 550,
+    "height": 300.65625
+  },
+  "clipEnd": 15.579
+}

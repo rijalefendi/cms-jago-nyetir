@@ -1,0 +1,130 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    .brand, .sample { position: absolute; top: 48px; display: flex; align-items: center; }
+    .brand { left: 96px; gap: 12px; font-size: 35px; font-weight: 800; letter-spacing: -.035em; }
+    .brand img { width: 42px; height: 42px; }
+    .sample { right: 96px; padding: 8px 16px; background: #fff3be; border-radius: 6px; font-size: 32px; font-weight: 700; }
+    .title { position: absolute; left: 96px; right: 96px; z-index: 2; }
+    .title h1, .title h2 { display: flex; justify-content: center; gap: .23em; margin: 0; white-space: nowrap; font-weight: 790; letter-spacing: -.058em; line-height: 1.1; }
+    #opening-title { top: 357px; }
+    #opening-title h1 { font-size: 108px; }
+    #closing-title { top: 146px; }
+    #closing-title h2 { font-size: 92px; }
+    .word { display: block; overflow: hidden; padding-bottom: .09em; }
+    .word > b { display: block; font-weight: inherit; }
+    .workspace-window {
+      position: absolute;
+      top: 112px;
+      left: 300px;
+      width: 1320px;
+      height: 814px;
+      overflow: hidden;
+      border-radius: 23px;
+      background: #fff;
+      outline: 2px solid #e7e2d8;
+      box-shadow: 0 16px 52px #21212128;
+      transform-origin: 50% 0;
+      opacity: 0;
+    }
+    .camera { position: absolute; top: -12px; left: 0; width: 1320px; height: 858px; transform-origin: 76% 36%; }
+    .capture { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .saved-row { position: absolute; z-index: 1; top: 318px; left: 314px; width: 964px; height: 82px; border: 4px solid #ffd21a; border-radius: 10px; opacity: 0; pointer-events: none; }
+    .caption { position: absolute; z-index: 3; top: 946px; left: 0; right: 0; display: grid; justify-items: center; }
+    .caption-body {
+      display: flex;
+      align-items: center;
+      gap: 17px;
+      border-radius: 13px;
+      padding: 3px 24px 5px;
+      font-size: 56px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.042em;
+      line-height: 1.15;
+    }
+    .caption-body .word { padding-bottom: .11em; }
+    .time { padding-inline-start: 17px; border-inline-start: 2px solid currentColor; }
+    .conflict { background: #fef3f2; color: #8e2418; }
+    .saved { background: #e5f3e9; color: #155b3a; }
+  </style>
+
+  <div id="root" data-composition-id="followup-feature" data-width="1920" data-height="1080">
+    <div class="brand"><img src="assets/mark-gold.svg" alt="">AturSetir</div>
+    <div class="sample">Data contoh</div>
+
+    <div id="opening-title" class="title clip" data-start="0" data-duration="2" data-track-index="1">
+      <h1 aria-label="Jadwal kemarin belum ditutup?">
+        <span class="word" aria-hidden="true"><b>Jadwal</b></span>
+        <span class="word" aria-hidden="true"><b>kemarin</b></span>
+        <span class="word" aria-hidden="true"><b>belum</b></span>
+        <span class="word" aria-hidden="true"><b>ditutup?</b></span>
+      </h1>
+    </div>
+
+    <div id="workspace-window" class="workspace-window">
+      <div id="camera" class="camera" data-layout-allow-overflow>
+        <img id="beranda-opening" class="capture clip" src="assets/beranda.png" alt="Beranda AturSetir" data-start="0" data-duration="2" data-track-index="0">
+        <video id="followup-flow" class="capture clip" src="assets/followup.mp4" muted playsinline data-start="2" data-duration="12" data-media-start="1.15" data-hf-media-start-basis="local" data-track-index="0"></video>
+        <span id="saved-row" class="saved-row" aria-hidden="true" data-layout-ignore></span>
+      </div>
+    </div>
+
+    <div id="overdue-caption" class="caption clip" data-start="2.65" data-duration="3.35" data-track-index="2">
+      <div class="caption-body conflict" aria-label="Perlu ditindaklanjuti 1 sesi lewat">
+        <span class="word" aria-hidden="true"><b>Perlu</b></span>
+        <span class="word" aria-hidden="true"><b>ditindaklanjuti</b></span>
+        <span class="word time" aria-hidden="true"><b>1 sesi lewat</b></span>
+      </div>
+    </div>
+
+    <div id="saved-caption" class="caption clip" data-start="8.55" data-duration="5.45" data-track-index="2">
+      <div class="caption-body saved" aria-label="Status diperbarui menjadi Selesai">
+        <span class="word" aria-hidden="true"><b>Status</b></span>
+        <span class="word" aria-hidden="true"><b>diperbarui</b></span>
+        <span class="word time" aria-hidden="true"><b>Sesi selesai</b></span>
+      </div>
+    </div>
+
+    <div id="closing-title" class="title clip" data-start="11" data-duration="3" data-track-index="1">
+      <h2 aria-label="Pantau sesi yang lewat.">
+        <span class="word" aria-hidden="true"><b>Pantau</b></span>
+        <span class="word" aria-hidden="true"><b>sesi</b></span>
+        <span class="word" aria-hidden="true"><b>yang</b></span>
+        <span class="word" aria-hidden="true"><b>lewat.</b></span>
+      </h2>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const timeline = gsap.timeline({ paused: true });
+      const reveal = (id, time, stagger) => {
+        timeline.fromTo(id + ' .word > b', { yPercent: 108, opacity: 0 }, {
+          yPercent: 0, opacity: 1, duration: .31, stagger, ease: 'power3.out'
+        }, time);
+      };
+
+      reveal('#opening-title', .09, .105);
+      timeline.to('#opening-title h1', { y: -90, opacity: 0, duration: .31, ease: 'power2.in' }, 1.42);
+      timeline.fromTo('#workspace-window', { y: 185, opacity: 0 }, { y: 0, opacity: 1, duration: .43, ease: 'power3.out' }, 1.57);
+
+      timeline.to('#camera', { scale: 1.32, duration: .48, ease: 'power2.inOut' }, 2.35);
+      timeline.fromTo('#overdue-caption .caption-body', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .22, ease: 'power2.out' }, 2.65);
+      reveal('#overdue-caption', 2.68, .077);
+      timeline.to('#overdue-caption .caption-body', { y: 9, opacity: 0, duration: .16, ease: 'power2.in' }, 5.82);
+
+      timeline.to('#camera', { scale: 1.25, x: 180, y: -30, duration: .52, ease: 'power2.inOut' }, 5.1);
+      timeline.to('#camera', { scale: 1, x: 0, y: 0, duration: .52, ease: 'power2.inOut' }, 8.05);
+
+      timeline.to('#saved-row', { opacity: 1, duration: .24, ease: 'power2.out' }, 8.65);
+      timeline.fromTo('#saved-caption .caption-body', { opacity: 0 }, { opacity: 1, duration: .22, ease: 'power1.out' }, 8.55);
+      reveal('#saved-caption', 8.6, .074);
+
+      timeline.to('#workspace-window', { y: 178, scale: .75, duration: .51, ease: 'power3.inOut' }, 11.12);
+      reveal('#closing-title', 11.23, .09);
+
+      window.__timelines['followup-feature'] = timeline;
+    })();
+  </script>
+</template>

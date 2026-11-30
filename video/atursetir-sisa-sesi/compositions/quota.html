@@ -1,0 +1,135 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    .brand, .sample { position: absolute; top: 48px; display: flex; align-items: center; }
+    .brand { left: 96px; gap: 12px; font-size: 35px; font-weight: 800; letter-spacing: -.035em; }
+    .brand img { width: 42px; height: 42px; }
+    .sample { right: 96px; padding: 8px 16px; background: #fff3be; border-radius: 6px; font-size: 32px; font-weight: 700; }
+    .title { position: absolute; left: 96px; right: 96px; z-index: 2; }
+    .title h1, .title h2 { display: flex; justify-content: center; gap: .23em; margin: 0; white-space: nowrap; font-weight: 790; letter-spacing: -.058em; line-height: 1.1; }
+    #opening-title { top: 357px; }
+    #opening-title h1 { font-size: 118px; }
+    #closing-title { top: 146px; }
+    #closing-title h2 { font-size: 92px; }
+    .word { display: block; overflow: hidden; padding-bottom: .09em; }
+    .word > b { display: block; font-weight: inherit; }
+    .workspace-window {
+      position: absolute;
+      top: 112px;
+      left: 300px;
+      width: 1320px;
+      height: 814px;
+      overflow: hidden;
+      border-radius: 23px;
+      background: #fff;
+      outline: 2px solid #e7e2d8;
+      box-shadow: 0 16px 52px #21212128;
+      transform-origin: 50% 0;
+      opacity: 0;
+    }
+    .camera { position: absolute; top: -12px; left: 0; width: 1320px; height: 858px; transform-origin: 50% 56%; }
+    .capture { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .highlight-box { position: absolute; z-index: 1; border: 4px solid #ffd21a; border-radius: 10px; opacity: 0; pointer-events: none; }
+    #quota-highlight { top: 374px; left: 346px; width: 628px; height: 171px; }
+    #history-highlight { top: 605px; left: 346px; width: 628px; height: 122px; }
+    .caption { position: absolute; z-index: 3; top: 946px; left: 0; right: 0; display: grid; justify-items: center; }
+    .caption-body {
+      display: flex;
+      align-items: center;
+      gap: 17px;
+      border-radius: 13px;
+      padding: 3px 24px 5px;
+      font-size: 56px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.042em;
+      line-height: 1.15;
+    }
+    .caption-body .word { padding-bottom: .11em; }
+    .time { padding-inline-start: 17px; border-inline-start: 2px solid currentColor; }
+    .info { background: #eaf1fa; color: #1b4978; }
+    .saved { background: #e5f3e9; color: #155b3a; }
+  </style>
+
+  <div id="root" data-composition-id="quota-feature" data-width="1920" data-height="1080">
+    <div class="brand"><img src="assets/mark-gold.svg" alt="">AturSetir</div>
+    <div class="sample">Data contoh</div>
+
+    <div id="opening-title" class="title clip" data-start="0" data-duration="2" data-track-index="1">
+      <h1 aria-label="Murid tanya sisa sesi?">
+        <span class="word" aria-hidden="true"><b>Murid</b></span>
+        <span class="word" aria-hidden="true"><b>tanya</b></span>
+        <span class="word" aria-hidden="true"><b>sisa</b></span>
+        <span class="word" aria-hidden="true"><b>sesi?</b></span>
+      </h1>
+    </div>
+
+    <div id="workspace-window" class="workspace-window">
+      <div id="camera" class="camera" data-layout-allow-overflow>
+        <img id="list-opening" class="capture clip" src="assets/murid-list.png" alt="Daftar murid AturSetir" data-start="0" data-duration="2" data-track-index="0">
+        <video id="open-quota" class="capture clip" src="assets/murid.mp4" muted playsinline data-start="2" data-duration="5.4" data-media-start="0.45" data-hf-media-start-basis="local" data-track-index="0"></video>
+        <video id="scroll-history" class="capture clip" src="assets/murid.mp4" muted playsinline data-start="7.4" data-duration="6.6" data-media-start="6.65" data-hf-media-start-basis="local" data-track-index="0"></video>
+        <span id="quota-highlight" class="highlight-box" aria-hidden="true" data-layout-ignore></span>
+        <span id="history-highlight" class="highlight-box" aria-hidden="true" data-layout-ignore></span>
+      </div>
+    </div>
+
+    <div id="quota-caption" class="caption clip" data-start="3.85" data-duration="3.45" data-track-index="2">
+      <div class="caption-body info" aria-label="Belum dijadwalkan 3 sesi">
+        <span class="word" aria-hidden="true"><b>Belum</b></span>
+        <span class="word" aria-hidden="true"><b>dijadwalkan</b></span>
+        <span class="word time" aria-hidden="true"><b>3 sesi</b></span>
+      </div>
+    </div>
+
+    <div id="history-caption" class="caption clip" data-start="8.05" data-duration="5.95" data-track-index="2">
+      <div class="caption-body saved" aria-label="Riwayat dan alasan batal tercatat">
+        <span class="word" aria-hidden="true"><b>Riwayat &amp;</b></span>
+        <span class="word" aria-hidden="true"><b>alasan batal</b></span>
+        <span class="word time" aria-hidden="true"><b>Tercatat</b></span>
+      </div>
+    </div>
+
+    <div id="closing-title" class="title clip" data-start="11" data-duration="3" data-track-index="1">
+      <h2 aria-label="Cek sisa sesi murid.">
+        <span class="word" aria-hidden="true"><b>Cek</b></span>
+        <span class="word" aria-hidden="true"><b>sisa</b></span>
+        <span class="word" aria-hidden="true"><b>sesi</b></span>
+        <span class="word" aria-hidden="true"><b>murid.</b></span>
+      </h2>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const timeline = gsap.timeline({ paused: true });
+      const reveal = (id, time, stagger) => {
+        timeline.fromTo(id + ' .word > b', { yPercent: 108, opacity: 0 }, {
+          yPercent: 0, opacity: 1, duration: .31, stagger, ease: 'power3.out'
+        }, time);
+      };
+
+      reveal('#opening-title', .09, .105);
+      timeline.to('#opening-title h1', { y: -90, opacity: 0, duration: .31, ease: 'power2.in' }, 1.42);
+      timeline.fromTo('#workspace-window', { y: 185, opacity: 0 }, { y: 0, opacity: 1, duration: .43, ease: 'power3.out' }, 1.57);
+
+      timeline.to('#camera', { scale: 1.36, duration: .52, ease: 'power2.inOut' }, 3.35);
+      timeline.to('#quota-highlight', { opacity: 1, duration: .24, ease: 'power2.out' }, 3.85);
+      timeline.fromTo('#quota-caption .caption-body', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .22, ease: 'power2.out' }, 3.85);
+      reveal('#quota-caption', 3.88, .077);
+      timeline.to('#quota-highlight', { opacity: 0, duration: .16, ease: 'power2.in' }, 7.2);
+      timeline.to('#quota-caption .caption-body', { y: 9, opacity: 0, duration: .16, ease: 'power2.in' }, 7.14);
+
+      timeline.to('#camera', { scale: 1.28, y: -95, duration: .52, ease: 'power2.inOut' }, 7.45);
+      timeline.to('#history-highlight', { opacity: 1, duration: .24, ease: 'power2.out' }, 8.15);
+      timeline.fromTo('#history-caption .caption-body', { opacity: 0 }, { opacity: 1, duration: .22, ease: 'power1.out' }, 8.05);
+      reveal('#history-caption', 8.1, .074);
+
+      timeline.to('#camera', { scale: 1, y: 0, duration: .51, ease: 'power2.inOut' }, 10.75);
+      timeline.to('#workspace-window', { y: 178, scale: .75, duration: .51, ease: 'power3.inOut' }, 11.12);
+      reveal('#closing-title', 11.23, .09);
+
+      window.__timelines['quota-feature'] = timeline;
+    })();
+  </script>
+</template>

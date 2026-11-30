@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AturSetir · Reels Pindah Jadwal (9:16)</title>
+  <script src="assets/gsap.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: #212121; background: #f7f6f3; font-family: Inter, system-ui, sans-serif; }
+    #atursetir-reels-jadwal { position: relative; width: 100%; height: 100%; overflow: hidden; background: #f7f6f3; }
+  </style>
+</head>
+<body>
+  <main id="atursetir-reels-jadwal" data-composition-id="atursetir-reels-jadwal" data-start="0" data-duration="14" data-width="1080" data-height="1920" data-fps="30">
+    <div id="reels-scene" class="clip" data-composition-id="reels-scene" data-composition-src="compositions/reels.html" data-start="0" data-duration="14" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+    <audio id="sfx-click-ubah" class="clip" src="assets/click.mp3" data-start="1.48" data-duration="0.36" data-volume="0.85" data-track-index="1"></audio>
+    <audio id="sfx-click-conflict" class="clip" src="assets/click-soft.mp3" data-start="3.64" data-duration="0.36" data-volume="0.85" data-track-index="1"></audio>
+    <audio id="sfx-error-hit" class="clip" src="assets/error.mp3" data-start="4.25" data-duration="0.65" data-volume="0.78" data-track-index="1"></audio>
+    <audio id="sfx-whoosh-mid" class="clip" src="assets/whoosh-short.mp3" data-start="7.2" data-duration="0.45" data-volume="0.45" data-track-index="1"></audio>
+    <audio id="sfx-click-save" class="clip" src="assets/click.mp3" data-start="8.3" data-duration="0.36" data-volume="0.85" data-track-index="1"></audio>
+    <audio id="sfx-saved-pop" class="clip" src="assets/notification.mp3" data-start="9" data-duration="0.8" data-volume="0.8" data-track-index="1"></audio>
+  </main>
+  <script>
+    window.__timelines ??= {};
+    window.__timelines['atursetir-reels-jadwal'] = gsap.timeline({ paused: true });
+  </script>
+</body>
+</html>

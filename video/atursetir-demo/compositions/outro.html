@@ -1,0 +1,18 @@
+<template>
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="outro" data-width="1920" data-height="1080">
+    <section class="end">
+      <div class="end-brand"><img src="assets/mark-dark.svg" alt="">AturSetir</div>
+      <div class="end-rule"></div>
+      <h2><span>Atur jadwal latihan.</span><span>Cek sisa sesi murid.</span></h2>
+    </section>
+  </div>
+  <script>
+    (() => {
+      const timeline = gsap.timeline({ paused: true });
+      timeline.fromTo("#root .end-rule", { scaleX: 0 }, { scaleX: 1, duration: .5, ease: "power4.out" }, 0);
+      timeline.fromTo("#root .end-brand, #root .end h2 span", { y: 22, opacity: .75 }, { y: 0, opacity: 1, duration: .5, stagger: .12, ease: "power3.out" }, .08);
+      window.__timelines["outro"] = timeline;
+    })();
+  </script>
+</template>

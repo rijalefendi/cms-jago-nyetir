@@ -1,0 +1,29 @@
+<template>
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="scheduling" data-width="1920" data-height="1080">
+    <div class="brand"><img src="assets/mark-gold.svg" alt="">AturSetir</div>
+    <div class="example">Data contoh</div>
+
+    <div class="stage">
+      <video class="clip" id="video-jadwal" data-layout-allow-overflow src="assets/jadwal.mp4" muted playsinline data-start="0" data-duration="19" data-track-index="0"></video>
+    </div>
+    <section class="copy">
+      <div class="lead"><p class="chapter">Jadwal latihan</p><h2><span class="line">Cek jadwal</span><span class="line">sebelum</span><span class="line">pindah jam.</span></h2></div>
+    </section>
+    <div id="start-request" class="proof clip" data-start="0" data-duration="6.85" data-track-index="4"><div><strong>15.00 → 16.00</strong><p>Ayu minta pindah jam.</p></div></div>
+    <div id="show-conflict" class="proof alert clip" data-start="6.85" data-duration="7.1" data-track-index="4"><div><strong>Mobil terpakai</strong><p>Honda Brio sudah dijadwalkan pada jam 16.00.</p></div></div>
+    <div id="save-time" class="proof saved clip" data-start="13.95" data-duration="5.05" data-track-index="4"><div><strong>Pindah ke 17.00</strong><p>Jadwal Ayu diperbarui.</p></div></div>
+  </div>
+  <script>
+    (() => {
+      const timeline = gsap.timeline({ paused: true });
+      timeline.fromTo("#root .lead", { y: 20, opacity: .7 }, { y: 0, opacity: 1, duration: .48, ease: "power3.out" }, 0);
+      timeline.fromTo("#start-request > div", { x: -20, opacity: .65 }, { x: 0, opacity: 1, duration: .36, ease: "power2.out" }, 0);
+      timeline.fromTo("#show-conflict > div", { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: .36, ease: "power2.out" }, 6.85);
+      timeline.fromTo("#save-time > div", { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: .36, ease: "power2.out" }, 13.95);
+      timeline.to("#video-jadwal", { scale: 1.38, duration: .58, ease: "power2.inOut" }, 3.75);
+      timeline.to("#video-jadwal", { scale: 1, duration: .56, ease: "power2.inOut" }, 13.85);
+      window.__timelines["scheduling"] = timeline;
+    })();
+  </script>
+</template>

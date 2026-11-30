@@ -1,0 +1,22 @@
+<template>
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="opening" data-width="1920" data-height="1080">
+    <div class="brand"><img src="assets/mark-gold.svg" alt="">AturSetir</div>
+    <div class="example">Data contoh</div>
+
+    <div class="stage intro-stage">
+      <img src="assets/jadwal.png" alt="Agenda latihan di AturSetir">
+    </div>
+    <header class="copy intro-copy">
+      <div class="lead"><h1><span class="line">Murid minta</span><span class="line">pindah jam?</span></h1><p>Lihat cara admin mengatur ulang sesi latihan.</p></div>
+    </header>
+  </div>
+  <script>
+    (() => {
+      const timeline = gsap.timeline({ paused: true });
+      timeline.fromTo("#root .lead", { y: 26, opacity: .65 }, { y: 0, opacity: 1, duration: .56, ease: "power3.out" }, 0);
+      timeline.fromTo("#root .stage img", { scale: 1.015 }, { scale: 1, duration: 3.8, ease: "power2.out" }, 0);
+      window.__timelines["opening"] = timeline;
+    })();
+  </script>
+</template>

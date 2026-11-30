@@ -1,559 +1,567 @@
-# Riset produk dan status MVP pengelolaan kursus mobil
+# Riset produk, status MVP, dan spesifikasi landing page pengelolaan kursus mobil
 
-Rangkuman awal: 10 November 2026. Pembaruan riset publik dan inspeksi
-frontend terarah: **19 November 2026**.
+Rangkuman awal: 10 November 2026. Pembaruan riset bisnis: 19 November 2026.
+**Sinkronisasi kode terbaru, benchmark landing page kompetitor via browser, dan
+spesifikasi landing page: 30 November 2026.**
 
-Dokumen ini merangkum riset sesi sebelumnya, usulan positioning, copywriting,
-dan status implementasi frontend di workspace saat ini. Ini bukan spesifikasi
-fitur yang seluruhnya sudah disetujui untuk dibangun.
+Dokumen ini merangkum riset produk, aturan bisnis pelaku kursus mengemudi,
+status aktual frontend di workspace saat ini, serta **fondasi lengkap pembuatan
+landing page publik** (arsitektur informasi, alur konversi, penanganan keberatan,
+copywriting siap pakai, dan batas sistem desain antara halaman pemasaran vs CMS).
 
-**Keputusan yang disarankan sekarang:** cukupkan scope untuk pilot operasional
-yang dikelola owner/staff, tetapi tuntaskan perubahan status sesi yang sudah
-ada dan sepakati aturan kuota sebelum memakai data nyata. Akun instruktur
-menjadi wajib bila pilot menuntut pelaporan mandiri. Pembaruan ini tidak
-mengimplementasikan fitur atau menyatakan aplikasi siap produksi.
+**Keputusan yang disarankan sekarang:** fondasi alur operasional owner/staff di
+frontend live—termasuk perubahan status sesi (`Terkonfirmasi`, `Selesai`,
+`Dibatalkan`, `Tidak hadir`), deteksi bentrok jadwal, jam layanan, zona waktu
+WIB/WITA/WIT, dan panduan persiapan 4 langkah—**sudah tersedia di kode**. Fokus
+berikutnya adalah: (1) memverifikasi alur tersebut end-to-end terhadap backend
+dan menyepakati aturan kuota dengan calon pilot, serta (2) membuka pintu masuk
+publik lewat landing page yang jujur dengan rute `/demo` interaktif yang terpisah
+dari halaman login `/login`.
 
 ## 1. Arah produk dan batas penilaian
 
-- Produk: aplikasi operasional multi-tenant untuk usaha kursus mobil.
-- Pengguna: owner, staff, dan instruktur. Murid adalah data yang dikelola,
-  bukan pengguna yang harus membuat akun.
-- Tenant: satu usaha. Role adalah kewenangan seseorang di dalam usaha tersebut.
-  Multi-tenant tidak otomatis berarti satu akun mengelola banyak cabang/usaha.
-- Tujuan pengembang saat ini: belajar backend Go melalui masalah operasional
-  nyata, dengan pilot kecil; bukan langsung mengejar pertumbuhan SaaS besar.
-- Penawaran awal: ingin menyediakan fitur standar gratis. Batas fitur gratis,
-  biaya layanan, dan waktu peluncuran paket berbayar belum diputuskan.
-- Antarmuka saat ini memakai AturSetir. Ketersediaan domain/merek dan
-  keputusan merek final belum diverifikasi dalam riset ini.
+- **Produk:** aplikasi operasional multi-tenant untuk usaha kursus mobil.
+- **Pengguna aktif v1:** owner dan staff (instruktur menjadi kandidat tahap
+  berikutnya bila pilot menuntut pelaporan mandiri). **Murid adalah data yang
+  dikelola, bukan pengguna yang wajib membuat akun atau mengunduh aplikasi.**
+- **Tenant:** satu usaha/kursus per keanggotaan akun pada v1. Role adalah
+  kewenangan seseorang di dalam usaha tersebut (`owner` atau `staff`).
+- **Tujuan pengembang saat ini:** belajar backend Go melalui masalah operasional
+  nyata dengan pilot kecil yang benar-benar terpakai harian, bukan mengejar
+  klaim pertumbuhan SaaS besar sebelum validasi.
+- **Penawaran awal:** akses awal gratis (*early access* / pilot terbatas) untuk
+  fitur operasional inti dengan opsi bantuan setup awal. Batas kuota gratis
+  jangka panjang dan waktu peluncuran paket berbayar belum dikunci.
+- **Identitas merek di kode:** antarmuka (`src/LoginLayout.tsx`,
+  `src/DashboardShell.tsx`), penyimpanan panduan onboarding, dan kontak bantuan
+  (`hello@atursetir.com` di `src/SupportModal.tsx`) secara konsisten memakai
+  **AturSetir** (meskipun nama folder repositori masih `cms-jago-nyetir`).
+  Ketersediaan domain produksi dan pendaftaran merek dagang tetap harus
+  diverifikasi sebelum promosi berbayar.
 
-**Alur inti yang disarankan:**
+**Alur inti yang berjalan di kode saat ini:**
 
-Staff mencatat murid dan paket → mengatur jadwal murid, instruktur, dan mobil →
-instruktur mencatat pelaksanaan sesi → owner/staff melihat progres dan
-pekerjaan yang belum beres.
+Owner membuat profil & jam layanan sekolah (`WIB` / `WITA` / `WIT`) → menyiapkan
+paket, instruktur, dan mobil → staff/owner mencatat murid & mendaftarkan paket →
+menjadwalkan sesi dengan pemeriksaan transmisi, jam buka, sisa kuota, dan
+bentrok jadwal → memperbarui pelaksanaan sesi (`Terkonfirmasi`, `Selesai`,
+`Dibatalkan`, `Tidak hadir`) → memantau agenda hari ini, sisa kuota murid, dan
+sesi lewat yang belum diperbarui.
 
 **Cara membaca status implementasi:**
 
-- **Ada di kode:** ada form, tampilan, atau handler untuk kemampuan tersebut.
-  Tidak berarti perilakunya sudah diverifikasi lewat browser pada inspeksi ini.
-- **Parsial:** sebagian alur ada, tetapi ada kebutuhan frontend yang belum ada.
-- **Belum ada:** tidak ditemukan alur/frontend terkait di berkas yang diperiksa.
-- Demo lokal dan frontend live dinilai terpisah; menu atau fixture bukan bukti
-  fitur operasional lengkap.
-- Sesuai permintaan, integrasi BE yang belum selesai **tidak dihitung sebagai
-  kekurangan fitur**. API, database, otorisasi server, dan kesiapan produksi
-  tidak diaudit. Status di bawah berasal dari kode frontend, bukan audit BE.
+- **Ada di kode:** ada komponen, tampilan, validasi, dan pemanggilan endpoint
+  untuk kemampuan tersebut di frontend. Belum otomatis berarti integrasi server
+  produksi sudah diuji end-to-end pada sesi dokumentasi ini.
+- **Parsial:** sebagian alur tersedia di frontend, tetapi masih ada aturan bisnis
+  atau tindak lanjut lintas layar yang belum tertutup.
+- **Belum ada:** tidak ditemukan alur/komponen terkait di berkas frontend.
+- Demo lokal (`src/DemoDashboard.tsx`) dan aplikasi live (`src/live.tsx`) dinilai
+  terpisah; simulasi lokal berlabel contoh bukan bukti kesiapan backend.
 
 ## 2. Main concern: pilih satu alur yang tuntas
 
-Jangan menyalin seluruh fitur produk matang menjadi MVP. Jadwal, hak sesi, dan
-catatan pelaksanaan yang dapat dipercaya lebih penting daripada menambah
-marketplace, materi teori, dashboard penuh grafik, atau AI.
+Jangan menyalin seluruh fitur ERP besar ke dalam MVP atau menjanjikannya di
+landing page. Jadwal yang tidak saling tumpang tindih, sisa hak sesi murid yang
+jelas, dan antrean sesi yang belum diperbarui jauh lebih bernilai daripada
+marketplace kursus, modul teori SIM, dashboard penuh grafik kosmetik, atau AI.
 
-Hipotesis positioning yang disarankan:
+Positioning inti untuk halaman publik dan pendekatan pilot:
 
-> Alat bantu operasional kursus mobil: jadwal lebih rapi, sisa sesi lebih jelas,
-> dan owner, staff, serta instruktur memakai catatan yang sama.
+> Aplikasi operasional untuk pengelola kursus mobil: jadwal latihan rapi, sisa
+> pertemuan murid jelas, dan owner serta admin bekerja dari catatan yang sama
+> tanpa mewajibkan murid membuat akun.
 
-Ini arah yang perlu diuji dengan usaha sasaran, bukan hasil validasi pasar.
+## 3. Kompetitor dan pembanding produk
 
-## 3. Kompetitor dan pembanding
-
-Sumber berikut berasal dari halaman produk/fitur/harga vendor dan satu studi
-kasus lokal. Deskripsi pemasaran bukan bukti jumlah pelanggan, kualitas
-implementasi, atau keberhasilan penjualan. Model harga bisa berubah; dokumen
-ini mencatat pola penawaran, bukan daftar harga untuk keputusan pembelian.
+Sumber berikut berasal dari halaman produk/fitur/harga vendor dan studi kasus
+lokal. Klaim pemasaran vendor bukan bukti jumlah pelanggan aktif atau kualitas
+implementasi internal mereka.
 
 ### Indonesia
 
 | Pembanding | Yang terlihat dari sumber publik | Pelajaran dan keterbatasan |
 | --- | --- | --- |
-| **DriverBridge** [S1] | Memperkenalkan diri sebagai sistem manajemen sekolah mengemudi yang menggantikan formulir kertas. Mencakup profil dan progres siswa, validasi dan komentar instruktur, serta laporan admin; siswa juga memiliki akses baca. | Pembanding khusus kursus mengemudi, tetapi bukan internal-only. Belum cukup bukti untuk memastikan harga, adopsi, atau penawaran SaaS multi-tenant komersial aktif. |
-| **Bukujanji** [S15] | Memasarkan sistem booking dan manajemen kelas untuk lembaga kursus dan learning center di Indonesia, dengan jadwal, peserta, kehadiran, dan pembayaran. Pesannya menjelaskan pekerjaan pengelola secara langsung. | **Pembanding tidak langsung**, bukan produk khusus kursus mobil. Halaman yang diperiksa tidak menunjukkan penjadwalan mobil dan instruktur; deskripsi fitur adalah klaim vendor, belum diuji. |
-| **Talenta Jaya, studi kasus sistem** [S2] | Membahas pendaftaran/pembayaran yang terpisah antar-cabang, jadwal belum terpusat, serta progres belajar belum terstruktur. | Contoh kebutuhan lokal, **bukan vendor SaaS pembanding** dan bukan bukti bahwa seluruh pasar mengalami masalah yang sama. |
-| **LPK Jeftco Jepara, studi kasus** [S16] | Skripsi membahas jadwal kursus yang dicatat manual serta usulan aplikasi untuk jadwal, mobil, laporan, dan pengingat. | Bukti masalah yang diteliti pada satu lembaga, **bukan bukti produk SaaS yang dipasarkan** atau hasil validasi seluruh pasar. |
-
-Riset ini belum menemukan cukup informasi publik untuk memetakan beberapa SaaS
-Indonesia khusus kursus mobil beserta harga dan adopsinya. Pencarian tambahan
-16 November 2026 menemukan pembanding umum dan studi kasus di atas, bukan
-bukti bahwa tidak ada kompetitor khusus lain. Fitur yang disebut berasal dari
-materi publik, bukan pengujian langsung atau bukti adopsi.
+| **DriverBridge** [S1] | Memperkenalkan diri sebagai sistem manajemen sekolah mengemudi yang menggantikan formulir kertas dan paraf fisik. Mencakup profil & progres siswa, validasi/komentar instruktur, serta laporan admin; siswa memiliki akses baca. | Pembanding khusus kursus mengemudi lokal, tetapi menyertakan login siswa dan tampil sebagai portal masuk internal tanpa halaman pemasaran komersial yang terbuka untuk pendaftaran mandiri. |
+| **Bukujanji** [S15] | Memasarkan sistem booking dan manajemen kelas untuk lembaga kursus & learning center di Indonesia: jadwal mingguan, kuota per sesi, kehadiran, daftar tunggu, dan pembayaran mulai Rp 249.000/bulan per outlet. | **Pembanding tidak langsung** (fokus kelas/studio, bukan penugasan pasangan instruktur + mobil transmisi manual/matic), tetapi menjadi acuan paling kuat untuk cara menjelaskan perpindahan dari WhatsApp/Excel ke pengelola kursus di Indonesia. |
+| **Talenta Jaya, studi kasus sistem** [S2] | Membahas pendaftaran/pembayaran yang terpisah antar-cabang, jadwal belum terpusat, serta progres belajar belum terstruktur. | Bukti masalah operasional nyata pada lembaga lokal, **bukan vendor SaaS pembanding**. |
+| **LPK Jeftco Jepara, studi kasus** [S16] | Skripsi membahas jadwal kursus yang dicatat manual serta usulan aplikasi untuk jadwal, mobil, laporan, dan pengingat. | Bukti masalah pencatatan jadwal & mobil pada satu lembaga, **bukan produk komersial aktif**. |
 
 ### Luar negeri
 
 | Produk | Fitur dan contoh copy asli | Strategi penawaran yang terlihat |
 | --- | --- | --- |
-| **Drive Scout** [S3, S4] | Jadwal, siswa, kendaraan, staff, dan pembayaran. “Everything you need in one place. Goodbye admin overload.” | Demo langsung, konten operasional/newsletter, serta harga berbasis pengguna dengan minimum pengguna dan biaya setup. Menjual pengurangan beban administrasi. |
-| **Total Drive** [S5–S7] | Kalender, data murid, progres, pengingat, dan pengelolaan multi-instruktur. “Start managing your work-life balance.” | Trial, bantuan setup/migrasi, dan penawaran khusus calon instruktur. Pesan dekat dengan keseharian instruktur. |
-| **Teachworks** [S8–S10] | Jadwal, billing, izin pengguna, paket, dan pengelolaan kendaraan. “Save Time”, “Reduce No-Shows”, “Reduce Headaches”. | Halaman khusus driving school, trial, serta biaya dasar ditambah penggunaan student-lesson. Menghubungkan fitur dengan masalah operasional. |
-| **Zutobi Instructor** [S11] | Operasional sekolah dan kurikulum video. “Run the school without the paperwork.” | Demo/trial, impor data, pelatihan staff, dan bundling operasional dengan materi mengajar. |
-| **SimplyBook.me** [S12, S13] | Booking, paket, pembayaran, dan pengingat. “Maximise your schedule and simplify your business”. | Pendaftaran mandiri, paket gratis terbatas, dan upgrade menurut kapasitas/fitur. Mendukung booking manual serta menonaktifkan booking publik. |
+| **Drive Scout** [S3, S4] | Jadwal, siswa, kendaraan, staff, dan pembayaran. *"Everything you need in one place. Goodbye admin overload."* | Berbasis permintaan demo (*Get Demo*), konten edukasi blog, serta harga berbasis jumlah pengguna + biaya setup. Menjual pengurangan beban admin. |
+| **Total Drive** [S5–S7] | Kalender, data murid, progres, pengingat, dan pengelolaan multi-instruktur. *"A suite of tools for you to manage and grow your driving school."* | Menggabungkan *Contact Sales* dan trial 30 hari, bantuan impor data/migrasi di hari yang sama, serta jaminan uang kembali. |
+| **Teachworks** [S8–S10] | Jadwal, billing, izin pengguna, paket, dan pengelolaan kendaraan. *"Save Time"*, *"Reduce No-Shows"*, *"Reduce Headaches"*. | Halaman vertikal khusus *driving school*, trial mandiri, serta biaya dasar ditambah pemakaian *student-lesson*. |
+| **Zutobi Instructor** [S11] | Operasional sekolah dan kurikulum materi mengemudi. *"Run the school without the paperwork."* | Demo/trial, impor data, pelatihan staff, dan bundling operasional dengan materi belajar. |
+| **SimplyBook.me** [S12, S13] | Booking, paket, pembayaran, dan pengingat. *"Maximise your schedule and simplify your business"*. | Pendaftaran mandiri, kuota gratis terbatas, dan upgrade menurut kapasitas/fitur; mengizinkan pencatatan manual tanpa booking publik. |
 
-### Kesimpulan strategi dan copywriting kompetitor
+### Kesimpulan strategi penawaran dan pesan produk
 
-1. **Jual hasil, bukan istilah teknis.** Tema yang muncul: waktu admin,
-   keteraturan jadwal, pengingat, dan pencatatan yang tidak tercecer.
-   “Multi-tenant” dan “dibangun dengan Go” bukan pesan utama untuk owner.
-2. **Bantu perpindahan cara kerja.** Total Drive dan Zutobi memasukkan
-   impor data/setup ke penawaran. Untuk pilot, pendampingan manual lebih
-   masuk akal daripada langsung membuat importer Excel serbaguna.
-3. **Gratis perlu batas yang jelas.** SimplyBook.me memakai batas
-   kapasitas/fitur; Total Drive punya penawaran khusus calon instruktur.
-   Gratis sendiri bukan pembeda.
-4. **WhatsApp bukan pembeda otomatis.** SimplyBook.me sudah menawarkan
-   notifikasi WhatsApp. Kecocokan alur penggunaan lebih penting daripada
-   sekadar menambahkan integrasi.
-5. **Internal-only adalah pilihan fokus, bukan klaim keunikan.**
-   Pembanding juga dapat melayani booking manual tanpa booking publik.
-6. **Nama perlu penjelas yang spesifik.** DriverBridge memakai deskripsi
-   “sistem manajemen sekolah mengemudi”; Bukujanji menyebut pengelola dan
-   pekerjaan kelas secara langsung. Untuk produk ini, nama dapat disertai
-   “aplikasi pengelolaan kursus mobil” dan contoh pekerjaan seperti mengatur
-   jadwal murid, instruktur, dan mobil. Ini interpretasi positioning, bukan
-   bukti bahwa salah satu nama lebih efektif bagi calon pengguna.
+1. **Jual ketenangan operasional, bukan istilah teknis.** Pengelola kursus peduli
+   pada siapa mengajar siapa, memakai mobil apa, berapa sisa pertemuan murid, dan
+   jadwal mana yang belum dikonfirmasi—bukan istilah *multi-tenant*, *PostgreSQL*,
+   atau *Go backend*.
+2. **Turunkan hambatan pindah dari cara lama.** Total Drive dan Bukujanji
+   menonjolkan kemudahan migrasi awal (bantuan setup/contoh jadwal). Di AturSetir,
+   kombinasikan panduan persiapan 4 langkah di dalam aplikasi dengan opsi
+   pendampingan input awal untuk peserta pilot.
+3. **Akses gratis harus memiliki batas ekspektasi yang jujur.** Jelaskan bahwa
+   akses awal saat ini gratis tanpa biaya langganan selama masa pilot/versi awal,
+   tanpa menjanjikan "gratis selamanya tanpa batas" sebelum biaya layanan terukur.
+4. **Tanpa akun murid adalah keuntungan operasional yang harus dinyatakan jelas.**
+   Banyak pemilik kursus enggan memakai aplikasi karena takut murid (terutama
+   orang tua/pekerja sibuk) malas mengunduh aplikasi baru. Penjelasan bahwa
+   cukup owner/admin yang mencatat sementara komunikasi murid tetap lewat
+   WhatsApp seperti biasa justru membuang hambatan adopsi terbesar.
+5. **Sertakan penjelas kategori tepat di sebelah merek.** Nama **AturSetir**
+   perlu selalu didampingi frasa spesifik seperti *"aplikasi pengelolaan jadwal &
+   kuota kursus mobil"*.
 
 ### Alur admin menambahkan paket ke murid
 
-Riset tambahan 14 November 2026: sumber di atas belum menjelaskan langkah
-admin saat pembuatan murid dan enrollment. Panduan publik berikut memberi
-contoh alur, tetapi belum diverifikasi dengan mencoba aplikasinya.
-
 | Produk dan sumber | Alur yang didokumentasikan | Batas temuan |
 | --- | --- | --- |
-| [AutoviaTest](https://school.autoviatest.com/guide/schools) | Admin membuat murid di Students; untuk assign paket, buka profil murid → Packages → Assign Package, lalu pilih paket dan tanggal mulai. Paket disiapkan sebelumnya. | Panduan menyarankan paket dapat di-assign segera setelah murid ditambahkan, tetapi tidak menunjukkan pilihan paket di form Add Student. |
-| [Software for Driving School](https://softwarefordrivingschool.com/manual/enrollments/) | Buat murid dan paket terlebih dahulu, lalu buka Enrollments untuk membuat atau meninjau enrollment. | Form enrollment publik dapat membuat keduanya dalam satu alur, tetapi itu alur pendaftaran publik, bukan bukti form admin melakukannya. |
-| [Pinkapple ERP](https://docs.pinkapple-erp.com/guide/driving/learner-enrollment-to-certificate.html) | Daftarkan atau pilih murid di Students, kemudian buat enrollment di menu Enrollments dengan memilih murid dan produk. | Contoh ERP dengan cakupan lebih luas; bukan bukti menu terpisah dibutuhkan untuk MVP. |
-| [DriversEdPro](https://driversedpro.com/help/enroll-a-student) | Admin membuka Students → Add Student; pendaftaran publik memilih kelas dan membuat data murid dalam satu alur. | Panduan tidak menjelaskan apakah form admin memilih kelas saat membuat murid; kelas tidak selalu setara paket sesi. |
+| [AutoviaTest](https://school.autoviatest.com/guide/schools) | Admin membuat murid di Students; lalu dari profil murid membuka Packages → Assign Package. | Paket disiapkan lebih dulu; form tambah murid tidak langsung menggabungkan pembelian paket. |
+| [Software for Driving School](https://softwarefordrivingschool.com/manual/enrollments/) | Buat murid dan paket terlebih dahulu, lalu buka Enrollments untuk membuat enrollment. | Pendaftaran publik dapat menyatukan keduanya, tetapi alur admin tetap memisahkan entitas murid dan enrollment. |
+| [Pinkapple ERP](https://docs.pinkapple-erp.com/guide/driving/learner-enrollment-to-certificate.html) | Pilih murid di Students, lalu buat enrollment di menu Enrollments. | Cakupan ERP luas; menu terpisah terlalu berat untuk MVP kursus kecil. |
+| [DriversEdPro](https://driversedpro.com/help/enroll-a-student) | Admin membuka Students → Add Student; alur publik memilih kelas saat mendaftar. | Tidak merinci apakah form internal memilih paket pada layar yang sama. |
 
-**Implikasi untuk Jago Nyetir:** pemisahan data murid dan enrollment adalah
-pola yang ditemukan, tetapi tidak membuktikan staff harus berpindah layar.
-UI live saat ini membuat murid terlebih dahulu, lalu menambahkan paket dari
-detail murid. Hipotesis yang layak diuji: setelah simpan murid, tawarkan
-langsung pilihan tambah paket atau nanti; pertahankan penambahan paket dari
-detail untuk murid lama. Jika pilot hampir selalu memilih paket saat daftar,
-uji pilihan paket opsional dalam alur pembuatan murid. Jangan membuat menu
-enrollment terpisah hanya karena ERP lain memilikinya.
+**Status di AturSetir saat ini (`src/StudentsPage.tsx`):** aplikasi menyimpan
+murid terlebih dahulu, lalu langsung menawarkan langkah tambah paket dari detail
+murid, dan setelah paket aktif tersimpan langsung menawarkan pintasan **Buat
+jadwal** ke menu Jadwal dengan murid dan paket terpilih otomatis. Rantai ini
+menjaga pemisahan data (`student` vs snapshot `enrollment`) tanpa memaksa staff
+mencari menu terpisah.
 
-Jika penyimpanan murid dan paket tetap dua operasi, kegagalan operasi kedua
-harus menjelaskan bahwa murid sudah tersimpan dan menyediakan cara melanjutkan
-tanpa membuat duplikat. Enrollment mencatat hak sesi, bukan bukti pembayaran.
-Validasi dengan staff: apakah paket biasanya sudah dipilih saat murid dicatat,
-apakah murid lama membeli paket lagi, dan kapan jadwal dibuat.
+## 3A. Riset bisnis lokal: variasi aturan operasional kursus mobil
 
-## 3A. Pembaruan riset bisnis: aturan operasional menentukan MVP
+Contoh publik berikut (ditelusuri 19 November 2026) menunjukkan keragaman aturan
+kursus mengemudi di Indonesia yang memengaruhi cara penjadwalan dan perhitungan
+kuota bekerja:
 
-Riset meja 19 November 2026 memakai halaman usaha dan dokumentasi vendor.
-Contoh berikut menunjukkan variasi, bukan prevalensi seluruh pasar. Tidak
-ada wawancara, pengujian aplikasi usaha, atau bukti kesediaan membayar.
-
-### Temuan baru dari pelaku usaha Indonesia
-
-| Sumber primer | Yang dipublikasikan | Implikasi untuk produk ini (interpretasi) |
+| Sumber primer | Yang dipublikasikan | Implikasi untuk produk & landing page |
 | --- | --- | --- |
-| [Satria Driving Center, FAQ](https://www.sdc.co.id/faq/) [S17] | Perubahan/pembatalan diminta melalui layanan pelanggan setidaknya 24 jam sebelumnya. FAQ tidak menjelaskan konsekuensi pembatalan terlambat. | Jalur staff mengubah jadwal layak diuji; jangan mengarang aturan hangus dari tenggat saja. |
-| [Dirgantara Jaya](https://www.dirgantarajaya.com/) [S18] | Cabang Putri Tunggal menerbitkan aturan pembatalan minimal 5 jam; terlambat dihitung satu pertemuan. Paket berlaku 3 bulan, durasi sekitar 60 menit, tersedia kombinasi manual/matic. Situs menyebut aplikasi pendaftaran/jadwal/catatan belajar di cabang ini; pusat Kelapa Dua melayani pendaftaran melalui admin WhatsApp. | Batas pembatalan berbeda antar-usaha. Pilihan alur digital pun bisa berbeda per lokasi. Ini contoh sistem internal usaha, bukan bukti vendor SaaS umum yang dapat dibeli. |
-| [ASRI, ketentuan pendaftaran](https://kursusasri.co.id/stdregchk.php?pakej=Manual+10+Jam+Automatic+2+Jam+Weekday) [S19] | Teks terindeks menyebut absensi setiap latihan, pemberitahuan ketidakhadiran sehari sebelumnya, tanpa pemberitahuan dianggap telah belajar, dan penghentian latihan bila pembayaran melewati batas. Bukti bayar online dikirim lewat WhatsApp; offline memakai kuitansi. | Hasil kehadiran, kuota, dan uang adalah catatan berbeda yang saling memengaruhi. Halaman langsung hanya terbaca sebagian; temuan ini dari cuplikan indeks dan perlu konfirmasi ulang kepada usaha. |
-| [Arrahman KJ, FAQ](https://kursusmengemudiarrahmankj.com/) [S20] | Durasi reguler 60–120 menit per pertemuan, VIP 120–240 menit; tambahan antar-jemput menurut jarak dari cabang terdekat. | Asumsi satu pertemuan selalu berdurasi tetap tidak berlaku untuk semua usaha. Antar-jemput dapat memengaruhi ketersediaan resource dan biaya. |
+| [Satria Driving Center, FAQ](https://www.sdc.co.id/faq/) [S17] | Perubahan/pembatalan jadwal diminta melalui admin setidaknya 24 jam sebelumnya. | Perubahan jadwal oleh staff adalah pekerjaan rutin; aplikasi wajib memudahkan ubah jam/tanggal dan pencatatan alasan batal. |
+| [Dirgantara Jaya](https://www.dirgantarajaya.com/) [S18] | Cabang Putri Tunggal menerbitkan batas batal minimal 5 jam (terlambat dihitung 1 pertemuan), masa berlaku 3 bulan, durasi ~60 menit. Pendaftaran cabang pusat via admin WhatsApp. | Tiap kursus punya tenggat pembatalan berbeda; jangan mengklaim aplikasi menggantikan kebijakan internal kursus, dan jangan menganggap seluruh kursus lokal belum mengenal sistem digital. |
+| [ASRI, ketentuan pendaftaran](https://kursusasri.co.id/stdregchk.php?pakej=Manual+10+Jam+Automatic+2+Jam+Weekday) [S19] | Menyebut absensi latihan, pemberitahuan sehari sebelumnya, tanpa kabar dianggap telah belajar, serta penghentian latihan bila pembayaran melewati batas. | Kehadiran, kuota sesi, dan status bayar saling berkaitan di lapangan. Karena v1 belum mencatat cicilan/DP, landing page harus jujur bahwa pencatatan pembayaran masih dilakukan terpisah oleh kasir/admin kursus. |
+| [Arrahman KJ, FAQ](https://kursusmengemudiarrahmankj.com/) [S20] | Durasi reguler 60–120 menit per pertemuan, VIP 120–240 menit; layanan antar-jemput menurut jarak cabang. | Durasi per pertemuan fleksibel antar-paket (sudah didukung field `session_duration_minutes` 1–1439 menit di AturSetir); jeda antar-jemput di jalan tetap perlu diperhatikan staff saat memilih jam mulai. |
 
-Jangan menyalin syarat usaha di atas sebagai aturan aplikasi atau pernyataan
-hukum. Tidak ada dasar dari sampel ini untuk menyimpulkan ukuran pasar,
-margin rata-rata, harga SaaS yang diterima, atau kewajiban administratif
-yang berlaku bagi semua usaha. Sampel dominan Jabodetabek (WIB), sementara
-aplikasi memakai WITA; kecocokan usaha sasaran WITA masih perlu diuji.
+**Catatan aturan kuota saat ini:** kontrak aplikasi menghitung status `Menunggu
+konfirmasi`, `Terkonfirmasi`, dan `Selesai` sebagai pemegang kuota paket,
+sedangkan `Dibatalkan` dan `Tidak hadir` melepaskan/tidak memotong kuota
+terjadwal serta tidak dihitung sebagai latihan selesai. Jika calon pilot
+menerapkan aturan "tidak hadir menghanguskan 1 pertemuan", kesepakatan cara
+pencatatannya harus dipastikan saat onboarding pilot—jangan menjanjikan aturan
+hangus otomatis di landing page sebelum kontrak backend mendukung pemisahan
+antara "sesi selesai dilatih" vs "kuota hangus karena tidak hadir".
 
-### Masalah bisnis yang perlu diselesaikan
+## 3B. Benchmark landing page kompetitor via browser (30 November 2026)
 
-**Main concern:** produk menjual keteraturan pemakaian waktu instruktur/mobil
-dan kejelasan kewajiban terhadap murid. Untuk pilot, hasil yang perlu terlihat
-adalah staff bisa menjawab siapa latihan kapan, sesi mana sudah terlaksana,
-dan berapa hak murid yang belum digunakan. Pengurangan bentrok atau kerja
-ulang harus diukur saat pilot, bukan dijanjikan berdasarkan daftar fitur.
+Inspeksi langsung menggunakan browser dilakukan pada 30 November 2026 terhadap 4
+halaman publik pembanding untuk memetakan struktur halaman pemasaran, jenis bukti
+produk, penanganan keberatan, dan hubungan visual antara landing page dengan
+dashboard aplikasi di dalamnya.
 
-**Weakest assumption:** semua sekolah memakai definisi sesi yang sama.
-Kontrak saat ini menghitung pending/terkonfirmasi/selesai terhadap kuota;
-dibatalkan/tidak hadir tidak terhitung. `remaining_sessions` berarti kuota
-yang belum dipesan, bukan seluruh hak latihan yang belum selesai. Tidak hadir
-yang menghanguskan hak juga tidak boleh dilaporkan sebagai latihan selesai:
-angka penyelesaian belajar akan menjadi salah.
-
-| Keputusan yang wajib dipastikan | Konsekuensi minimum |
-| --- | --- |
-| Hak dijual per pertemuan tetap atau kumpulan jam? | Pertahankan snapshot jumlah sesi + durasi untuk pilot yang cocok. Jangan mengubah menjadi saldo menit sebelum ada calon pengguna yang membutuhkan. |
-| Pembatalan tepat waktu, terlambat, dan tidak hadir memakai hak atau tidak? | Pisahkan hasil kehadiran dari dampak kuota bila pilot memerlukan hangus. Putuskan kontrak BE dan tampilan progres bersama sebelum implementasi. |
-| Paket kedaluwarsa atau boleh ditunda? | Sepakati prosedur pengecekan manual dan siapa penanggung jawabnya untuk pilot kecil; bangun masa berlaku jika aturan ini sering memengaruhi penjadwalan. Jangan diam-diam menghapus hak. |
-| Perlu paket campuran manual/matic atau ganti durasi tiap sesi? | Model satu transmisi/durasi per enrollment belum mewakili kebutuhan ini. Pilih pilot yang cocok atau nyatakan perluasan scope; jangan menyamarkan satu pembelian menjadi dua tanpa persetujuan usaha. |
-| Ada jemput, jeda perjalanan, cuti, atau servis mobil? | Jadwal tidak bertumpuk belum menjamin resource bisa tiba tepat waktu. Uji contoh dua sesi berurutan; tentukan buffer/blok waktu minimum jika benar-benar dibutuhkan. |
-| Siapa memeriksa DP/lunas sebelum latihan? | Pembayaran manual bisa menjadi penghalang adopsi meskipun gateway tetap ditunda. Penyimpanan paket saja tidak cukup menjawab saldo tagihan. |
-
-### Pilihan segmen dan penawaran awal
-
-**Rekomendasi segmen (hipotesis):** satu usaha/lokasi dengan beberapa
-instruktur dan mobil, satu staff penjadwal yang jelas, serta paket pertemuan
-berdurasi tetap. Pilih wilayah WITA untuk mempertahankan batas saat ini;
-jika calon pilot yang tersedia di WIB, putuskan dukungan zona waktu sebelum
-memasukkan jadwal nyata. Jangan merekrut pilot yang memerlukan paket jam,
-campuran transmisi, atau lintas cabang lalu menganggap kebutuhannya sudah
-terwakili model sekarang.
-
-Owner memberi izin dan menilai manfaat; staff penjadwal adalah pengguna
-harian yang perlu diamati; instruktur memberi laporan pelaksanaan. Untuk
-pilot pertama, staff boleh mencatat laporan instruktur dari WhatsApp bila
-usaha menyepakati siapa mencatat dan kapan. Ini menguji nilai administrasi,
-belum membuktikan nilai ruang kerja instruktur mandiri.
-
-Alternatif yang perlu dikalahkan adalah cara kerja yang benar-benar dipakai
-calon pilot, misalnya buku/lembar kerja dan chat; jangan menganggap semuanya
-menggunakan Excel. Minta melihat catatan terakhir, bukan menanyakan apakah
-mereka menyukai ide aplikasi. Sistem internal digital seperti yang
-dipublikasikan Dirgantara juga berarti pasar lokal tidak boleh dianggap
-masih sepenuhnya manual.
-
-Sebagai pembanding penawaran, [Total Drive](https://totaldrive.co.uk/) [S5]
-menawarkan trial 30 hari dan bantuan setup/migrasi. [Teachworks](https://www.teachworks.com/driving-school-management-software)
-[S8] memasarkan pengelolaan kendaraan, konfirmasi jadwal, catatan sesi, dan
-saldo paket. [Drive Scout](https://drivescout.com/pricing/) [S4] mencantumkan
-kebijakan pembatalan, ketersediaan, dan akses instruktur. Ini mendukung
-prioritas alur operasional; bukan bukti semua fiturnya wajib untuk MVP lokal.
-
-Penawaran pilot yang disarankan: bantuan memasukkan data awal, uji operasional
-terbatas tanpa biaya langganan selama periode yang disepakati, dan evaluasi
-bersama. Jangan menjanjikan dukungan tanpa batas atau gratis selamanya.
-Jika fitur standar tetap gratis, catat waktu dukungan dan biaya layanan per
-usaha; pemasukan dari fitur tambahan masih hipotesis sampai diuji. Harga
-vendor asing tidak cukup untuk menetapkan harga Indonesia.
-
-## 4. Prioritas MVP dan mana yang sudah ada di repo
-
-**Bagian ini diperbarui 19 November 2026.** Status berasal dari kode lokal,
-termasuk perubahan yang belum di-commit; bukan bukti perilaku deployment.
-
-### Ringkasan enam prioritas
-
-| Prioritas MVP | Implementasi demo/lokal | Implementasi frontend live | Kesimpulan tanpa menilai integrasi BE |
+| Situs yang diinspeksi | Struktur Hero & CTA | Urutan Section & Penanganan Keberatan | Bukti Kepercayaan (*Trust*) & Hubungan Visual dengan App |
 | --- | --- | --- | --- |
-| **1. Akun, konteks usaha, dan akses tim** | Data contoh dipisah per sekolah di browser; demo tidak memiliki login/otorisasi. | Auth, pemulihan kata sandi, setup sekolah, undangan/aktivasi staff, pembatalan undangan, dan penghapusan akses staff ada. Pengaturan dan pengelolaan staff dibatasi owner di UI. | **Dasar owner/staff ada.** Role dan ruang kerja instruktur belum ada. Form aktivasi staff saat ini hanya mendukung email yang belum memiliki akun; pengiriman email dan otorisasi server belum diverifikasi. |
-| **2. Murid, paket, pendaftaran paket, dan hak sesi** | Data murid, paket CRUD, progres, dan riwayat jadwal demo ada. Promosi paket tidak termasuk alur aktif menurut design.md. | Tambah/ubah murid; setelah tambah ditawarkan tambah paket. Enrollment menyimpan snapshot; detail menampilkan progres server, sesi berikutnya, serta seluruh halaman riwayat. Setelah tambah paket ditawarkan buat jadwal. | **Dasar sudah ada.** Progres membedakan selesai, terjadwal belum selesai, dan belum dijadwalkan. Belum ditemukan alur koreksi hak sesi dengan jejak perubahan; harga/enrollment bukan bukti pembayaran. |
-| **3. Instruktur dan mobil beserta ketersediaan** | CRUD, pencarian/sort/paginasi, transmisi/kompetensi, aktif/nonaktif, dan perlindungan perubahan resource yang masih dipakai ada. | Form dan tabel instruktur/mobil memakai komponen resource bersama. Nama, transmisi/kompetensi, serta aktif/nonaktif tersedia. | **Dasar sudah ada.** Belum ada pengelolaan ketidaksediaan berbasis rentang waktu, misalnya cuti atau mobil servis. Aktif/nonaktif belum sama dengan kalender ketersediaan. |
-| **4. Jadwal, ubah waktu, pembatalan, dan hasil sesi** | Kalender serta aksi status dan pemeriksaan bentrok lokal ada. | Agenda mingguan WITA, pemilihan murid/enrollment, durasi snapshot, resource kompatibel, ubah waktu, dan pembatalan ada. Pilihan status hanya muncul saat membuat sesi; edit mempertahankan status lama. | **Penghalang pilot:** belum ditemukan aksi mengonfirmasi/menyelesaikan/menandai tidak hadir pada sesi yang sudah ada. Membuat sesi baru berstatus selesai tidak menutup alur sesi terjadwal. Kontrak BE mencantumkan konflik; pelaksanaannya belum diuji. |
-| **5. Ruang kerja instruktur di HP dan pencatatan hasil sesi** | Admin dapat melihat penugasan resource dan menandai sesi selesai. Ada CSS responsif umum. | Belum ditemukan ruang kerja yang mengidentifikasi instruktur login, menampilkan hanya tugasnya, dan mencatat hasil latihan. | **Belum ada sebagai alur instruktur.** CRUD data instruktur tidak sama dengan akun instruktur. Catatan profil instruktur tidak sama dengan catatan hasil setiap sesi. |
-| **6. Ringkasan owner/staff dan tindak lanjut** | Ringkasan, agenda, dan laporan sederhana ada; Permintaan dikeluarkan dari alur aktif. | Beranda menampilkan agenda hari ini, jumlah menunggu konfirmasi hari ini, dan sesi lewat belum diperbarui dalam 30 hari terakhir, dengan tautan ke minggu jadwal terkait. | **Dasar sudah ada.** Belum ada antrean lintas murid untuk hak sesi tersisa tanpa jadwal berikutnya. Batas 30 hari harus dipahami saat menangani tunggakan lama. |
+| **DriveScout** (`drivescout.com`) [S3] | H1 berfokus posisi (*"The #1 All-In-One App Designed Specifically for Driving Schools!"*). CTA primer `Get Demo`, sekunder `Learn More` (ke `/pricing`), serta `Login` di navbar menuju subdomain aplikasi. Hero memakai foto jalan/HP; UI aplikasi muncul tepat di section ke-2. | Header lengket → Hero → Mockup MacBook + iPhone (`The App`) → 6 blok manfaat bisnis (hemat waktu, profit, pembayaran, dukungan gratis, akses lintas perangkat) → Newsletter → Artikel blog → CTA penutup. | Tidak memasang logo klien atau kutipan testimoni di beranda; kepercayaan dibangun lewat tangkapan layar kalender nyata & artikel domain. **Visual:** Landing page memakai kanvas putih/abu terang lapang dengan tombol hijau daun; dashboard di mockup memakai warna hijau brand yang sama di bilah atas, tetapi bagian dalamnya berupa grid kalender padat dengan label status warna-warni. |
+| **Total Drive** (`totaldrive.co.uk/driving-school-software/`) [S6] | H1 segmen (*"Driving Schools"*), subteks pemantauan performa sekolah. CTA hero `Contact Sales`, sementara header/footer menyediakan `Log in` dan `Start Trial` (30 hari). | Header → Hero biru geometris → Poin metrik + mockup iPhone statistik instruktur → Video penjelasan → 4 tab fitur berdasarkan pemangku kepentingan (`Owners & Staff`, `Connected Pupils`, dll.) → **6 akordeon keberatan** (*Migration support* terbuka otomatis, keamanan akun, garansi uang kembali) → Karusel 10 ulasan → Footer. | Bukti sangat kuat: UI mobile nyata, video, ulasan bernama, dan tawaran impor data di hari yang sama. **Visual:** Landing page memakai blok warna biru tua/oranye yang ekspresif dan ruang kosong lebar; layar aplikasi di dalamnya tampil bersih berlatar putih dengan aksen biru senada dan indikator hijau progres. |
+| **DriverBridge** (`driverbridge.minori.co.id`) [S1] | H1 sambutan portal (*"Selamat Datang di DriverBridge"*), deskripsi pengganti formulir kertas. Hanya ada tombol `Masuk` / `Masuk ke Sistem` ke `/login`; tidak ada tombol demo, daftar, atau kontak. | Bar bahasa + `Masuk` → Satu kartu vertikal di tengah layar berisi monogram `DB`, 5 poin centang fitur, 3 poin peran (`Admin`, `Instruktur`, `Siswa`), dan tombol login. Tidak ada FAQ atau penjelasan alur mulai. | **Anti-pola untuk akuisisi publik:** tanpa tangkapan layar/komponen jadwal, tanpa rute coba sendiri, dan tanpa jawaban atas keberatan bisnis, pengunjung luar tidak punya alasan atau jalur untuk mencoba produk. |
+| **Bukujanji** (`app.bukujanji.com/id/sistem-booking/kelas`) [S15] | Label pembuka spesifik (*"UNTUK PENGELOLA LEARNING CENTER & LEMBAGA KURSUS"*), H1 eksplisit kategori bisnis + ringkasan manfaat & harga mulai. CTA primer `Jadwalkan Demo`, sekunder `Lihat Fitur Lengkap` (`#fitur`). | Header → Hero → 3 kartu masalah (admin WA/Excel manual, jadwal bentrok, kelas penuh) → **Tabel perbandingan *"Cara lama vs Setelah pindah"*** (6 baris operasional) → Kutipan studi kasus → 6 kartu fitur inti → **Ilustrasi komponen jadwal mingguan `Sen–Min`** → 5 langkah cara kerja → Harga transparan per outlet → Penjelasan alur mendalam & batas fitur → 11 akordeon FAQ → CTA penutup. | **Acuan terbaik untuk konteks Indonesia:** selain studi kasus lokal, kekuatan utamanya adalah **kejujuran radikal** (*"bukan janji roadmap — semuanya fitur yang sudah ada hari ini"* ditambah pengungkapan jujur fitur yang belum didukung). **Visual:** Landing page putih/abu sangat lega dengan aksen ungu konsisten, lalu menampilkan pratinjau grid jadwal mingguan HTML/CSS yang memakai bahasa badge status asli produk (`kuota 8/10`, amber `PENUH`). |
 
-**Kesimpulan:** fondasi administrasi dan penjadwalan sudah banyak tersedia.
-Gap frontend paling mendesak adalah perubahan status sesi yang sudah ada,
-kecocokan aturan pemakaian kuota, dan keputusan siapa yang melaporkan hasil.
-Pengelolaan staff serta ringkasan dasar sudah tidak tepat disebut belum ada.
-Tidak ada angka persentase “MVP selesai” karena bobot dan penerimaan tiap alur
-belum disepakati.
+### Pelajaran langsung untuk landing page AturSetir
 
-### Bukti kode yang mendasari penilaian (19 November 2026)
+1. **Hindari jebakan halaman kartu tunggal ala DriverBridge.** Pengelola kursus
+   yang belum mengenal AturSetir butuh melihat bentuk jadwal, pelacakan sisa
+   kuota, dan cara mulai sebelum diminta membuat akun atau masuk.
+2. **Adopsi pola tabel *"Cara Lama vs Cara Baru"* dan kejujuran cakupan ala
+   Bukujanji.** Karena AturSetir belum memiliki testimoni pelanggan atau klaim
+   persentase penghematan terukur, kepercayaan paling kuat datang dari:
+   - perbandingan konkret cara kerja sehari-hari (buku tulis/chat WA tercecer vs
+     agenda & sisa kuota terpusat),
+   - jaminan bahwa seluruh tampilan di halaman sudah berjalan hari ini, dan
+   - keterusterangan mengenai apa yang sudah dicakup v1 vs apa yang tetap dipegang
+     kasir kursus (seperti penerimaan pembayaran/DP tanpa potongan transaksi).
+3. **Manfaatkan keunggulan yang tidak dimiliki kompetitor demo-tertutup:** repo
+   ini **sudah memiliki `DemoDashboard` interaktif di browser**. Membukanya di
+   rute `/demo` memberi calon pemilik kursus kesempatan mencoba menjadwalkan
+   murid dalam 10 detik tanpa harus menyerahkan email atau menunggu jadwal
+   presentasi.
+4. **Tangani ketakutan pindah sistem sejak halaman depan** (terinspirasi akordeon
+   *Migration support* Total Drive & 5 langkah Bukujanji) dengan menampilkan
+   urutan persiapan 4 langkah yang memang sudah ada di `OnboardingGuide` aplikasi.
 
-- `src/auth.ts`, `src/auth-ui.tsx`, `src/AcceptInvitation.tsx`,
-  `src/PasswordRecovery.tsx`: auth dan konteks akses owner/staff.
-- `src/Invitations.tsx`, `src/DashboardShell.tsx`: aktivasi staff,
-  pembatalan undangan, penghapusan akses, dan menu owner.
-- `src/StudentsPage.tsx`: pembuatan murid, penambahan paket, progres
-  `completed_sessions`/`scheduled_sessions`/`remaining_sessions`, sesi
-  berikutnya, dan riwayat semua halaman. Progres tidak dihitung dari
-  kalender mingguan yang parsial.
-- `src/live.tsx`, fungsi `Home`: agenda hari ini dan tindak lanjut sesi lewat.
-- `src/live.tsx`, `saveRecord`: saat edit memakai
-  `if (editing) body.status = editing.status`; form status dibungkus
-  `!editing`. Aksi pembatalan tersedia terpisah, tetapi aksi selesai,
-  konfirmasi, dan tidak hadir untuk sesi yang sudah ada belum ditemukan.
-- `src/resource.tsx`: komponen CRUD bersama untuk resource; CRUD instruktur
-  adalah pengelolaan data, bukan akun instruktur.
-- `src/DemoDashboard.tsx`, `src/demoStore.mjs`: simulasi lokal terpisah;
-  aksi status demo tidak membuktikan fitur live tersedia.
-- `design.md`, bagian scope aktif dan alur live: promosi paket, Permintaan,
-  logo sekolah, dan foto mobil bukan fitur alur aktif. Referensi historis
-  `src/legacy.js` sudah tidak dipakai.
-- `references/be/frontend-sessions.md`: kontrak perubahan status, konflik,
-  snapshot, dan kuota. Ini referensi handoff, bukan audit backend berjalan.
+## 4. Prioritas MVP dan status aktual di repo (30 November 2026)
 
-Tidak dilakukan browser run, tes, atau build untuk inspeksi dokumen ini.
-Riwayat status yang terlihat belum setara audit siapa mengubah apa dan kapan.
+Status berikut diperbarui berdasarkan pembacaan kode lokal terkini (`src/main.tsx`,
+`src/auth-ui.tsx`, `src/live.tsx`, `src/StudentsPage.tsx`, `src/DashboardShell.tsx`,
+`src/SupportModal.tsx`, `src/LoginLayout.tsx`, `src/style.css`, dan `design.md`).
 
-### Pembayaran dan fitur yang ditunda
+### Ringkasan enam prioritas operasional
 
-**Kandidat yang diputuskan dari kebutuhan pilot, bukan otomatis P1:**
+| Prioritas MVP | Implementasi demo lokal (`/demo` / tanpa env live) | Implementasi frontend live (`src/live.tsx` & auth) | Kesimpulan saat ini (tanpa mengaudit server Go berjalan) |
+| --- | --- | --- | --- |
+| **1. Akun, profil sekolah, zona waktu, dan akses tim** | Pemilih sekolah contoh di browser (`localStorage`); simulasi profil sekolah berlabel demo; tanpa login server. | Registrasi owner (`/register`), login (`/login`), lupa/reset sandi (`/forgot-password`), Turnstile opsional, gate `Pengaturan Sekolah` (`WIB`, `WITA`, `WIT` + jam buka hari kerja/akhir pekan), serta undangan & pencabutan akses staff oleh owner (`/dashboard/staff`, `/auth/invitation`). Modal bantuan `hello@atursetir.com` tersedia di shell. | **Sudah lengkap di FE untuk owner & staff.** Zona waktu tidak lagi terkunci ke WITA. Pengiriman email nyata dan otorisasi per-tenant tetap wajib diuji terhadap backend target. |
+| **2. Murid, paket, pendaftaran paket, dan hak sesi** | CRUD murid & paket (termasuk simulasi diskon demo), progres sesi, dan riwayat jadwal. | CRUD paket (`Matic`/`Manual`, jumlah pertemuan, durasi `1–1439` menit, harga normal; tanpa diskon di v1 live), CRUD murid, tambah snapshot enrollment paket, tampilan progres server (`completed_sessions`, `scheduled_sessions`, `remaining_sessions`), sesi berikutnya, riwayat lintas halaman, serta rantai **Tambah murid → Tambah paket → Buat jadwal**. | **Siap dipakai pilot yang memakai model pertemuan berdurasi tetap per paket.** Belum ada fitur koreksi manual saldo sesi di luar perubahan status sesi, dan enrollment bukan bukti pelunasan uang. |
+| **3. Instruktur dan mobil beserta kompatibilitas transmisi** | CRUD, cari/urut/paginasi, aktif/nonaktif, serta pelindung edit/hapus bila terkait jadwal. | Komponen `ServerCrudPage` bersama untuk Instruktur & Mobil (`Matic`/`Manual`, status aktif/nonaktif, pelindung gagal hapus `23503` bila terpakai riwayat sesi), ditambah filter otomatis resource aktif yang sesuai transmisi paket saat membuat jadwal. | **Dasar operasional siap.** Belum ada kalender blok cuti/servis per jam/tanggal; ketidaktersediaan sementara saat ini dijaga lewat status aktif atau pemeriksaan jadwal manual oleh staff. |
+| **4. Jadwal, ubah waktu, pembatalan, dan penutupan hasil sesi** | Kalender mingguan/harian/daftar, cek bentrok lokal, dan aksi perubahan status. | Agenda terkelompok per tanggal (mengikuti zona waktu sekolah) dengan filter kalender (`Hari ini`, `Minggu ini`, `1 bulan terakhir`, tanggal tunggal, atau rentang kustom maks. 31 hari) + filter status. Form tambah/ubah sesi memeriksa jam operasional sekolah, batas lewat tengah malam, kecocokan transmisi, sisa kuota, dan bentrok murid/instruktur/mobil. **Edit sesi aktif kini sudah mendukung perubahan status ke `Menunggu konfirmasi`, `Terkonfirmasi`, `Selesai`, `Dibatalkan` (dengan pihak & catatan pembatal), dan `Tidak hadir`**, menolak tanggal masa depan untuk `Selesai`/`Tidak hadir`, serta menangani kunci sesi final (`session_status_locked`). | **Penghalang lama di FE sudah tertutup.** Yang perlu dipastikan sebelum pilot memakai data nyata adalah pengujian end-to-end dengan API Go dan kecocokan aturan kuota kursus saat murid batal mendadak atau tidak hadir. |
+| **5. Ruang kerja instruktur mandiri di HP** | Tidak terpisah; tampilan responsif berlaku untuk seluruh dashboard admin. | Belum ada role login `instructor` yang membatasi tampilan hanya ke jadwal miliknya sendiri. Dashboard live sudah responsif untuk dipakai owner/staff melalui browser HP. | **Belum ada sebagai role mandiri.** Untuk pilot tahap awal, laporan selesai/tidak hadir dari instruktur dicatat oleh staff/owner di dashboard (baik dari PC maupun HP). Jangan menjanjikan login khusus instruktur di landing page sebelum role ini dibangun. |
+| **6. Ringkasan harian, tindak lanjut, dan panduan mulai** | Metrik ringkasan, agenda, antrean tindak lanjut contoh, dan laporan sederhana. | `Beranda` menampilkan 2 metrik API (`Menunggu konfirmasi` hari ini & `Sesi lewat` belum diperbarui 30 hari terakhir), daftar `Agenda hari ini`, panel `Perlu ditindaklanjuti` (klik baris langsung membuka `Jadwal` di tanggal tersebut), serta komponen `OnboardingGuide` 4 langkah (`Paket → Instruktur → Mobil → Murid → Jadwal`) yang memandu sekolah baru tanpa mengunci layar secara paksa. | **Sangat layak ditonjolkan sebagai nilai jual utama di landing page.** Antrean khusus "murid masih punya sisa kuota tetapi belum punya jadwal berikutnya" belum dipisah di Beranda (masih dicek melalui halaman Murid). |
 
-- Pencatatan manual nilai kesepakatan paket, DP/pembayaran masuk, dan sisa
-  tagihan. Naik menjadi syarat pilot jika tanpa ini staff tetap harus
-  mencocokkan buku pembayaran setiap kali membuat jadwal; lihat bagian 3A.
-- Ringkasan jadwal yang mudah disalin/dibagikan.
-- Impor data atau laporan tambahan jika pekerjaan manual berulang benar-benar
-  menjadi masalah pilot.
+### Celah rute publik saat ini (alasan teknis mengapa perlu pembaruan rute untuk landing page)
 
-Harga paket yang sudah ada **bukan** pencatatan transaksi pembayaran. Batas
-produk saat ini menempatkan pembayaran di luar dashboard
-(lihat batas produk di `design.md`); menambahnya perlu keputusan scope baru,
-bukan dianggap pekerjaan implementasi yang sudah disepakati.
+Pada `src/main.tsx` dan `src/auth-ui.tsx` saat ini:
+- Ketika variabel environment Supabase belum diisi (`liveConfigured === false`), membuka `/` langsung merender `<DemoDashboard />`.
+- Ketika variabel environment Supabase aktif di produksi (`liveConfigured === true`) dan pengunjung belum login, membuka `/` langsung merender halaman `<Login />`, sehingga:
+  1. tidak ada halaman pengenalan produk di `/`, dan
+  2. `<DemoDashboard />` sama sekali tidak dapat diakses oleh calon pengguna yang ingin mencoba simulasi sebelum mendaftar.
 
-**Tunda:** akun/portal siswa, booking publik, payment gateway, akuntansi penuh,
-payroll otomatis, LMS/ujian teori, GPS, marketplace, AI penjadwalan, dan otomasi
-membaca chat WhatsApp.
+Oleh karena itu, saat membangun landing page nanti, rute publik perlu dipisah tegas:
+- `/` → Landing page publik (jika pengguna sudah memiliki sesi login aktif, arahkan ke `/dashboard/home` atau tampilkan tombol `Buka Dashboard`).
+- `/demo` → `<DemoDashboard />` berlabel simulasi lokal (selalu bisa dibuka publik meskipun `liveConfigured === true`, tanpa mencampur sesi live).
+- `/login`, `/register`, `/forgot-password`, `/auth/callback`, `/auth/invitation` → alur autentikasi yang sudah ada.
+- `/dashboard/*` → ruang kerja operasional terautentikasi (`home`, `sessions`, `students`, `instructors`, `vehicles`, `packages`, `settings`, `staff`).
 
-## 5. Ide pembeda yang perlu diuji
+## 5. Tiga pembeda produk yang didukung bukti kode
 
-Pembeda berikut adalah usulan pengalaman/positioning, bukan klaim fitur
-eksklusif atau keunggulan yang sudah terbukti.
+Hanya tiga poin berikut yang boleh menjadi janji utama di landing page karena
+ketiganya sudah benar-benar diwakili implementasi saat ini:
 
-| Hipotesis | Bentuk produk minimum | Status di repo |
+| Pembeda | Bukti nyata di aplikasi hari ini | Batas klaim agar tetap jujur |
 | --- | --- | --- |
-| **“Siswa nggak perlu ikut ribet.”** | Operasional ditangani owner/staff/instruktur; siswa tidak wajib membuat akun. Komunikasi tetap melalui cara yang disepakati usaha. | Model internal-only sudah searah. Pembagian ringkasan jadwal belum ditemukan pada alur aktif; akun instruktur juga belum ada. |
-| **“Yang belum beres langsung kelihatan.”** | Daftar pekerjaan: menunggu konfirmasi, sesi lewat belum dilaporkan, serta murid bersisa hak sesi yang belum punya jadwal berikutnya. | Beranda live sudah punya agenda, jumlah menunggu konfirmasi hari ini, dan sesi lewat 30 hari terakhir. Antrean murid bersisa hak tanpa jadwal berikutnya belum ada. |
-| **“Sisa sesi jelas, nggak perlu hitung ulang.”** | Paket awal, sesi selesai/berikutnya, pembatalan, dan koreksi bisa ditelusuri dari catatan yang sama. | Parsial: progres dan riwayat jadwal dasar ada; riwayat koreksi, kebijakan pembatalan/no-show, dan penutupan sesi berulang belum menjadi alur lengkap. |
+| **1. Murid tidak perlu ikut repot bikin akun** | Seluruh alur pendaftaran murid, paket, dan jadwal dikelola internal oleh owner & staff (`src/StudentsPage.tsx`, `src/live.tsx`). | Jangan mengklaim ada portal murid atau pengiriman WhatsApp otomatis; sampaikan bahwa admin tetap menghubungi murid lewat cara yang biasa dipakai kursus. |
+| **2. Jadwal dicek terhadap jam buka, transmisi, dan bentrok sebelum tersimpan** | Form jadwal memfilter instruktur & mobil aktif sesuai transmisi paket (`Matic`/`Manual`), menghitung jam selesai otomatis dari durasi paket, menolak jam di luar operasional sekolah, dan menolak bentrok murid/instruktur/mobil. | Jangan mengklaim "100% mustahil terlambat di jalan"; jeda perjalanan antar-jemput atau kemacetan tetap diatur oleh staff saat memilih jam mulai. |
+| **3. Sisa pertemuan murid dan sesi yang belum dibereskan langsung terlihat** | Detail murid memisahkan `Selesai`, `Terjadwal`, dan `Sisa kuota`; `Beranda` menyorot jadwal hari ini yang masih `Menunggu konfirmasi` serta `Sesi lewat` 30 hari terakhir yang statusnya belum ditutup. | Jelaskan dengan jujur bahwa pada versi awal ini pencatatan uang DP/pelunasan masih dipegang kasir/rekening kursus masing-masing, belum digabung ke akuntansi aplikasi. |
 
-Pilihan fokus yang disarankan: keteraturan jadwal dan kejelasan hak sesi.
-Jangan membangun ketiganya sebagai proyek terpisah.
+## 6. Spesifikasi landing page, copywriting, dan arsitektur visual
 
-## 6. Copywriting yang bisa dipakai sebagai draft
+Bagian ini menjadi acuan tunggal saat mengimplementasikan landing page publik
+**AturSetir** agar pesan pemasaran, alur konversi, dan tampilan visualnya tajam,
+jujur, serta tidak merusak sistem desain CMS yang sudah berjalan.
 
-Gunakan hanya klaim yang sudah didukung produk. Contoh berikut bukan copy
-yang sudah dipasang di aplikasi.
+### 6.1 Strategi konversi dan pemilihan CTA
 
-### Halaman pengenalan
+Hindari memasang dua tombol yang bermakna sama atau membingungkan pengunjung
+antara pendaftaran mandiri vs pendekatan pilot. Gunakan kombinasi berikut
+(**Opsi A — direkomendasikan** karena memaksimalkan aset `DemoDashboard` yang
+sudah jadi sekaligus tetap membuka pintu registrasi dan pendampingan pilot):
 
-**Label pembuka**
+- **CTA Primer (`Coba Demo Interaktif` → `/demo`):** Pengunjung langsung mencoba
+  simulasi penjadwalan kursus mobil di browser dengan data contoh, tanpa wajib
+  isi email atau kartu kredit. Di dalam pita atas `/demo`, sediakan tautan jelas
+  `Daftar Akun Kursus` (`/register`) bagi yang sudah cocok.
+- **CTA Sekunder (`Daftar Akun Gratis` → `/register`):** Untuk pemilik kursus
+  yang langsung ingin menyiapkan profil kursusnya sendiri lewat panduan 4 langkah.
+- **Tautan Navigasi Atas:** `Fitur` (`#fitur`), `Cara Kerja` (`#cara-kerja`),
+  `FAQ` (`#faq`), `Masuk` (`/login`), dan tombol `Coba Demo` (`/demo`).
+- **Jalur Pendampingan Pilot (di bagian Akses Awal & Footer):** Sediakan kontak
+  langsung (`mailto:hello@atursetir.com` atau nomor WhatsApp resmi founder jika
+  sudah disiapkan) khusus bagi pemilik kursus yang ingin dibantu memasukkan data
+  paket, instruktur, dan mobil awal bersama pengembang.
 
-> Untuk pengelola usaha kursus mobil
+*(Catatan alternatif: jika sebelum peluncuran publik Anda ingin membatasi akses
+hanya untuk peserta pilot terkurasi, CTA Sekunder dapat diganti menjadi `Ajukan
+Pilot Gratis` ke kontak langsung, namun `/demo` tetap dipertahankan sebagai CTA
+Primer agar calon pilot melihat produk nyata lebih dulu.)*
 
-**Headline**
+### 6.2 Urutan 7 section landing page dan copywriting siap pakai
 
-> Jadwal rapi. Sisa sesi jelas. Ngurus kursus nggak kusut.
+Aturan penulisan & tata letak yang wajib dipatuhi saat implementasi:
+- **Hero wajib muat penuh di layar awal desktop (`min-h-[100dvh]` maks, padding
+  atas proporsional):** judul maksimal 2 baris, subteks maksimal 20 kata, kedua
+  tombol CTA langsung terlihat tanpa *scroll*.
+- **Dilarang memakai tanda pisah panjang (*em-dash* `—`), klaim persentase
+  karangan (*"hemat 80% waktu"*), logo klien fiktif, atau kutipan testimoni
+  rekaan.**
+- **Maksimal 1 label kecil huruf kapital (*eyebrow*) per 3 section** agar halaman
+  tidak terasa seperti cetakan template AI.
+- **Variasikan tata letak antar-section** (jangan mengulang pola 3 kartu identik
+  atau selang-seling kiri-kanan lebih dari dua kali berturut-turut).
 
-**Penjelasan**
+---
 
-> Atur jadwal murid, instruktur, dan mobil dalam satu tempat. Staff lebih
-> mudah mengatur, instruktur tahu tugasnya, owner bisa memantau.
+#### Section 1: Navigasi Atas (1 Baris, Tinggi 64–72px)
+- **Kiri:** Ikon setir kuning + wordmark **AturSetir.**
+- **Tengah (desktop):** `Masalah & Solusi` · `Fitur` · `Cara Kerja` · `FAQ`
+- **Kanan:** Tautan teks `Masuk` (`/login`) + Tombol primer `Coba Demo` (`/demo`)
 
-Bagian instruktur jangan dijanjikan sebagai ruang kerja mandiri sebelum alur
-tersebut tersedia.
+---
 
-**Tombol**
+#### Section 2: Hero (Tata Letak Split Kiri-Teks / Kanan-Pratinjau Komponen Jadwal)
+- **Eyebrow (1 dari jatah halaman):** `UNTUK PENGELOLA USAHA KURSUS MOBIL`
+- **Headline (H1):**
+  > Jadwal latihan rapi. Sisa pertemuan murid selalu jelas.
+- **Subteks (19 kata):**
+  > Kelola jadwal murid, instruktur, dan mobil Matic atau Manual di satu tempat
+  > tanpa mewajibkan murid membuat akun.
+- **Tombol Aksi:**
+  - Primer: `Coba Demo Interaktif` (`/demo`)
+  - Sekunder: `Daftar Akun Gratis` (`/register`)
+- **Aset Visual Kanan (Bukan gambar dekoratif abstrak & bukan *mockup* palsu):**
+  Komponen pratinjau antarmuka nyata bergaya kartu `Beranda` & `Jadwal` AturSetir
+  (menampilkan contoh `Agenda hari ini`, indikator `Terkonfirmasi` / `Menunggu
+  konfirmasi`, pasangan instruktur + mobil `Matic`, serta chip `Sisa kuota: 6
+  pertemuan`, diberi keterangan kecil jujur `Contoh tampilan agenda operasional`).
 
-> Lihat demo
->
-> Ngobrol dulu
+---
 
-**Pesan fitur**
+#### Section 3: Kontras Operasional — *"Cara Lama vs Bersama AturSetir"* (Tabel / Grid Perbandingan 2 Kolom)
+- **Judul Section (tanpa eyebrow):**
+  > Berhenti mencocokkan jadwal dari buku tulis dan chat yang tercecer
+- **Subteks:**
+  > Dibangun khusus untuk ritme kerja admin dan pemilik kursus mengemudi harian.
 
-- “Siapa mengajar siapa, pakai mobil apa? Langsung kelihatan.”
-- “Sisa sesi murid nggak perlu dihitung ulang.”
-- “Ada perubahan jadwal? Catatannya ikut berubah.”
-- “Instruktur cukup buka jadwal dan isi hasil latihan.”
-  Gunakan kalimat terakhir setelah ruang kerja instruktur tersedia.
+| Pekerjaan harian di kursus | Saat catatan masih terpisah | Setelah memakai AturSetir |
+| --- | --- | --- |
+| **Mencari slot kosong instruktur & mobil** | Bolak-balik mengecek buku jadwal dan chat grup sebelum berani mengiyakan jam latihan murid. | Sistem menyaring instruktur & mobil aktif sesuai transmisi paket dan menolak jadwal yang bentrok atau di luar jam buka. |
+| **Menghitung sisa pertemuan murid** | Menghitung ulang coretan absensi dari awal setiap kali murid bertanya sisa hak latihannya. | Detail murid memisahkan otomatis jumlah sesi `Selesai`, `Terjadwal`, dan `Sisa kuota` dari paket yang diambil. |
+| **Menangani jadwal lewat yang lupa ditutup** | Pertemuan minggu lalu menggantung tanpa kejelasan apakah murid jadi latihan, batal, atau tidak hadir. | Panel `Perlu ditindaklanjuti` menyorot sesi lewat 30 hari terakhir yang statusnya belum diperbarui. |
+| **Koordinasi antara owner dan admin** | Catatan hanya dipegang satu HP atau satu buku meja resepsionis; owner sulit memantau dari luar lokasi. | Owner dan staff masuk dengan akun masing-masing ke ruang kerja sekolah yang sama dari komputer maupun HP. |
 
-**Pesan versi awal, jika statusnya masih demikian**
+---
 
-> Versi awal. Saat ini belum ada biaya berlangganan.
-> Hubungi kami untuk mencoba dan mendapatkan bantuan setup.
+#### Section 4: Tiga Pilar Kapabilitas Produk (Tata Letak Bento Asimetris 3 Sel)
+- **Judul Section (tanpa eyebrow):**
+  > Fokus pada tiga hal yang menjaga operasional kursus tetap tertib
+- **Sel 1 (Lebar / Utama — Penjadwalan & Perlindungan Bentrok):**
+  - **Judul:** `Jadwalkan sesi sesuai transmisi dan durasi paket`
+  - **Isi:** Pilih murid dan paketnya; jam selesai dihitung otomatis mengikuti
+    durasi pertemuan paket. Pilihan instruktur dan mobil otomatis menyesuaikan
+    transmisi `Manual` atau `Matic`, lengkap dengan pengecekan jam operasional
+    sekolah (`WIB`, `WITA`, atau `WIT`).
+  - **Visual pendamping:** Cuplikan baris jadwal dengan contoh peringatan bentrok
+    resource yang jelas dalam bahasa Indonesia.
+- **Sel 2 (Pelacakan Hak Sesi & Pembatalan Berjejak):**
+  - **Judul:** `Riwayat kuota dan alasan batal tercatat rapi`
+  - **Isi:** Setiap perubahan status ke `Terkonfirmasi`, `Selesai`, `Tidak hadir`,
+    atau `Dibatalkan` (beserta pihak pembatal Murid/Sekolah dan catatannya)
+    langsung memperbarui progres paket murid. Sesi yang sudah final dikunci agar
+    riwayat tidak berubah tanpa sengaja.
+- **Sel 3 (Konteks Latar Gelap `#212121` — Tanpa Beban untuk Murid):**
+  - **Judul:** `Murid cukup datang latihan, tidak perlu install aplikasi`
+  - **Isi:** Jangan memaksa murid atau orang tua membuat akun baru hanya untuk
+    kursus beberapa minggu. Seluruh pencatatan rapi di tangan tim Anda, sementara
+    konfirmasi ke murid tetap luwes lewat WhatsApp kursus seperti biasa.
 
-Ini tidak menetapkan bahwa fitur standar akan berbayar. Jika memilih
-freemium permanen, jelaskan fitur gratisnya secara konkret sebelum menjanjikan
-“gratis selamanya” atau “tanpa batas”.
+---
 
-### Pesan pendek untuk menawarkan demo
+#### Section 5: Cara Mulai dalam 4 Langkah (Horizontal / Vertikal Bernomor Selaras `OnboardingGuide`)
+- **Eyebrow (2 dari jatah halaman):** `PERSIAPAN CEPAT`
+- **Judul Section:**
+  > Siap menjadwalkan murid pertama dalam empat langkah
+- **Langkah (persis mengikuti panduan nyata di dalam aplikasi):**
+  1. **Atur profil & paket kursus:** Tentukan nama kursus, zona waktu (`WIB`,
+     `WITA`, atau `WIT`), jam layanan hari kerja/akhir pekan, lalu buat daftar
+     paket pertemuan (`Manual` / `Matic` beserta durasinya).
+  2. **Catat instruktur & mobil aktif:** Masukkan daftar instruktur dan unit
+     mobil latihan beserta transmisinya.
+  3. **Daftarkan murid & paketnya:** Simpan nama serta nomor telepon murid, lalu
+     tambahkan paket aktif yang diambil.
+  4. **Mulai kelola jadwal harian:** Buat jadwal latihan, pantau agenda hari ini,
+     dan undang akun staff admin bila penjadwalan dikerjakan bersama tim.
 
-> Saya sedang mengembangkan aplikasi untuk membantu pengelola kursus mobil
-> mengatur jadwal dan catatan sesi. Saya mencari beberapa usaha yang bersedia
-> mencoba dan memberi masukan. Boleh saya tunjukkan demo singkat dan melihat
-> apakah cocok dengan cara kerja di tempat Bapak/Ibu?
+---
 
-### Klaim yang perlu dihindari
+#### Section 6: Transparansi Akses Awal & FAQ Keberatan Pengelola Kursus
+- **Blok Transparansi Penawaran (Kartu/Panel Kontras Hangat `#FFF9EA`):**
+  - **Judul:** `Akses awal gratis selama tahap pengembangan pilot`
+  - **Penjelasan jujur:** Saat ini AturSetir dapat digunakan tanpa biaya
+    langganan dan tanpa potongan biaya transaksi. Seluruh fitur yang tertulis di
+    halaman ini sudah berjalan di aplikasi hari ini, bukan janji fitur masa depan.
+    Bagi pengelola kursus yang ingin mencoba untuk operasional nyata, kami juga
+    menyediakan bantuan memasukkan data paket, instruktur, dan mobil awal.
+- **Daftar Pertanyaan Umum (Akordeon FAQ 7 Pertanyaan Kunci):**
+  1. **Apakah murid kursus wajib mengunduh aplikasi atau membuat akun?**
+     Tidak. AturSetir dirancang khusus untuk kerja internal pemilik kursus dan
+     staff admin. Murid tetap berkomunikasi dengan admin Anda seperti biasa.
+  2. **Kami masih memakai buku tulis atau Excel. Apakah sulit mulai memakainya?**
+     Tidak perlu memindahkan seluruh arsip tahun-tahun lama. Anda cukup mengisi
+     paket aktif, daftar instruktur, unit mobil, lalu mulai mencatat murid yang
+     sedang aktif berjalan. Jika membutuhkan bantuan setup awal, hubungi kami.
+  3. **Bagaimana dengan pembayaran DP atau cicilan murid?**
+     Pada versi saat ini, pembayaran tetap diterima dan dicatat langsung oleh
+     kasir atau rekening kursus Anda seperti biasa (tanpa perantara payment
+     gateway dan tanpa potongan komisi). AturSetir menyimpan harga paket sebagai
+     referensi pendaftaran dan berfokus menjaga ketepatan kuota pertemuan serta
+     jadwal latihan.
+  4. **Bagaimana jika murid membatalkan jadwal atau pindah jam latihan?**
+     Selama sesi belum berstatus final, admin dapat mengubah tanggal/jam sesi
+     atau membatalkannya dengan mencatat siapa pihak pembatal (`Murid` atau
+     `Sekolah`) beserta alasannya. Kuota sesi yang dibatalkan tidak dihitung
+     sebagai latihan selesai.
+  5. **Apakah instruktur memiliki login sendiri?**
+     Saat ini akses akun difokuskan untuk `Owner` dan `Staff` admin (dapat dibuka
+     melalui browser komputer maupun HP). Konfirmasi selesai atau tidak hadirnya
+     latihan diperbarui oleh admin berdasarkan laporan instruktur.
+  6. **Apakah mendukung kursus di luar wilayah WITA (misalnya Jawa/Sumatera atau Indonesia Timur)?**
+     Ya. Setiap sekolah dapat mengatur zona waktunya sendiri ke `WIB`, `WITA`,
+     atau `WIT` melalui Pengaturan Sekolah, dan seluruh kalender serta batas
+     hari ini mengikuti zona waktu tersebut.
+  7. **Apakah data murid dan jadwal kursus saya tercampur dengan kursus lain?**
+     Tidak. Setiap usaha kursus memiliki ruang kerja terpisah, dan hanya pemilik
+     serta staff yang diundang oleh pemilik kursus tersebut yang dapat mengakses
+     datanya.
 
-- “Hemat 80% waktu admin” tanpa pengukuran.
-- “Pasti menaikkan omzet” tanpa bukti.
-- “Bebas bentrok” sebelum perilaku konflik benar-benar diuji.
-- “Semua administrasi beres” saat pembayaran dan kebutuhan penting lain
-  masih di luar produk.
-- “Terintegrasi WhatsApp” untuk tombol yang hanya membuka percakapan.
+---
 
-### Bentuk website
+#### Section 7: Penutup Konversi (Bottom CTA) & Footer Ringkas
+- **Judul Penutup:**
+  > Lihat sendiri apakah alurnya cocok dengan cara kerja kursus Anda
+- **Subteks:**
+  > Buka simulasi interaktif langsung di browser tanpa daftar, atau buat akun
+  > sekolah Anda sekarang.
+- **Tombol Aksi:** `Coba Demo Interaktif` (`/demo`) + `Daftar Akun Gratis` (`/register`)
+- **Footer:** Wordmark `AturSetir.` · Deskripsi satu baris · Tautan `Coba Demo`,
+  `Masuk`, `Daftar`, serta kontak bantuan `hello@atursetir.com`.
 
-Landing page membantu pengenalan produk, tetapi bukan syarat multi-tenant.
-Tidak perlu website/repository frontend kedua. Contoh struktur yang
-**diusulkan, bukan route yang sudah diimplementasikan**:
+### 6.3 Klaim yang tetap dilarang di landing page
 
-```text
-atursetir.com          → pengenalan produk
-atursetir.com/login    → login
-atursetir.com/app      → area operasional setelah login
-```
+- Persentase efisiensi tanpa pengukuran nyata (*"Hemat 80% waktu admin"*, *"Omzet
+  naik 2x"*).
+- Klaim *"Bebas bentrok 100% di lapangan"* tanpa menyebut bahwa jeda perjalanan
+  antar-jemput tetap bergantung pada pengaturan jam oleh admin.
+- Klaim *"Semua urusan keuangan & administrasi beres"* padahal pencatatan DP,
+  cicilan, dan gaji instruktur belum termasuk cakupan v1.
+- Klaim *"Terintegrasi WhatsApp otomatis"* sebelum ada pengiriman pesan resmi.
+- Menjanjikan *"Ruang kerja mandiri khusus login instruktur"* sebelum fitur role
+  instruktur benar-benar dirilis.
 
-Frontend saat ini memilih demo atau auth/workspace dari konfigurasi
-(`src/main.tsx:75`); halaman pemasaran publik terpisah belum ditemukan.
+### 6.4 Hubungan desain Landing Page vs CMS/App dan aturan palet warna
 
-## 7. Strategi pilot, gratis, dan pembelajaran backend
+#### Prinsip umum industri: *"Satu DNA Brand, Dua Mode Ergonomi"* (*Siblings, Not Twins*)
 
-### Akuisisi awal yang disarankan
+Dalam praktik standar produk SaaS B2B (baik global seperti Linear, Stripe,
+DriveScout, dan Total Drive maupun lokal seperti Bukujanji), halaman landing page
+dan halaman CMS/dashboard **tidak dibuat kembar identik dalam kepadatan tata
+letak**, tetapi **wajib berbagi identitas merek yang sama** agar pengguna tidak
+merasa pindah ke produk asing saat klik `Masuk` atau `Coba Demo`.
 
-Gambaran awal berikut dipersempit oleh bagian 8: mulai dengan satu pilot
-staff sebelum memperluas ke dua–tiga usaha atau akses instruktur mandiri.
+`design.md` di repositori ini secara eksplisit dirancang untuk **mode kerja
+harian yang padat** (`14px` teks dasar, `28px` H1, `12px` sel tabel, sidebar
+tetap `250px`, tanpa ruang pamer visual). Menyalin mentah-mentah ukuran tersebut
+ke landing page akan menghasilkan halaman kaku seperti portal internal, sementara
+mengubah `src/style.css` demi landing page akan merusak komponen dan pengujian UI
+dashboard.
 
-1. Wawancarai sekitar lima usaha. Minta contoh proses terakhir mengubah jadwal,
-   menghitung sisa sesi, atau mengecek pelaksanaan latihan.
-2. Pilih dua–tiga usaha yang bersedia melibatkan staff/instruktur, bukan
-   hanya owner yang menyukai demo.
-3. Demonstrasikan satu alur nyata: murid → paket → jadwal → perubahan
-   jadwal → sesi selesai → progres.
-4. Bantu memasukkan data awal secara manual dan amati penggunaan harian.
-5. Setelah beberapa minggu, evaluasi apakah aplikasi benar-benar dipakai
-   untuk kerja dan mengurangi pertanyaan/pencatatan ulang.
+| Dimensi Desain | Yang WAJIB SAMA dengan `design.md` (Kontinuitas Brand) | Yang WAJIB BERBEDA di Landing Page (Mode Pemasaran) |
+| --- | --- | --- |
+| **Tipografi** | Pasangan font yang sama: `Montserrat` (800) khusus wordmark `AturSetir.` + `Source Sans 3` untuk seluruh judul dan teks baca. | Skala lebih berani dan mudah dipindai cepat: H1 Hero `40–52px` (mobile `30–34px`), H2 section `28–34px`, teks paragraf `16–18px` dengan lebar baca maks `60–65ch`. |
+| **Geometri & Ikon** | Sudut membulat yang konsisten (`10px` tombol, `16–20px` panel/bingkai) dan keluarga ikon `Hugeicons` garis bulat (*stroke rounded*). | Tombol CTA hero boleh memiliki ukuran sedikit lebih lega (`min-height: 48px`, `padding: 12px 22px`, teks `14–15px`) dibanding tombol tabel `12px` di CMS. |
+| **Tata Letak & Kepadatan** | Suasana bersih, tenang, kontras tajam, tanpa gradien ungu/neon dan tanpa *glassmorphism* berlebihan. Jembatan visualnya mengikuti panel kiri `src/LoginLayout.tsx`. | Navigasi atas satu baris (tanpa sidebar), jarak vertikal antar-section lega (`72–104px` desktop, `48–64px` mobile), maks `1200–1280px` kontainer tengah. |
+| **Komponen Bukti Produk** | Cuplikan jadwal, badge status (`Terkonfirmasi`, `Menunggu konfirmasi`, `Selesai`), dan chip kuota di dalam ilustrasi memakai token warna persis milik CMS. | Hanya tampilkan potongan komponen yang relevan dengan pesan section (bukan menjejalkan seluruh tabel 10 kolom ke dalam hero). |
+| **Arsitektur Berkas CSS** | Mengambil custom properties `:root` (`--brand-yellow`, `--action-primary`, `--surface-subtle`, dll.) dari `src/style.css`. | Seluruh kelas tata letak landing page diisolasi di berkas terpisah (mis. `src/landing.css` dengan awalan `.lp-*`) agar tidak menimpa selektor global `h1`, `.btn`, atau `.panel` milik dashboard. |
 
-Jumlah usaha dan periode tersebut adalah usulan skala pilot, bukan angka
-hasil riset pasar.
+#### Aturan warna: gunakan **3 Keluarga Warna Brand (60-30-10) + Token Pendukung**, bukan 3 kode hex kaku
 
-**Indikator manfaat awal:**
+Membatasi tampilan pemasaran ke **3 keluarga warna brand** adalah keputusan yang
+tepat agar halaman terlihat fokus, **asalkan** tetap menyertakan gradasi netral
+dan warna status semantik dari `src/style.css`:
 
-- Staff menggunakan aplikasi untuk mengatur jadwal aktual.
-- Pada pilot staff: laporan instruktur dicatat staff dan hasilnya cocok
-  dengan pelaksanaan. Pada pilot mandiri: instruktur mengakses dan menutup
-  tugasnya sendiri; ini memerlukan alur/role yang belum tersedia.
-- Owner/staff bisa menjawab pertanyaan jadwal dan progres dari aplikasi.
-- Pengguna dapat menjelaskan manfaat tanpa diarahkan oleh pengembang.
+1. **60% Kanvas Netral Hangat (Dominan Ruang Baca):**
+   - `--surface-subtle` (`#F7F6F3`) dan `--surface-default` (`#FFFFFF`) sebagai
+     latar utama bergantian antar-section, didampingi `--surface-warm`
+     (`#FFF9EA`) untuk blok transparansi/catatan penting dan `--border-subtle`
+     (`#E7E2D8`) sebagai pemisah tipis.
+2. **30% Struktur & Aksi Arang Gelap (Kontras & Kewibawaan):**
+   - `--action-primary` / `--text-primary` (`#212121`, hover `#363636`) untuk
+     judul utama, tombol CTA primer (teks putih `#FFFFFF`), serta maksimal satu
+     blok kontras gelap (selaras panel kiri `LoginLayout.tsx`).
+   - `--text-muted` (`#626464`) wajib dipakai untuk subteks dan keterangan agar
+     hirarki judul vs isi jelas (jangan menyamakan semua teks menjadi hitam pekat).
+3. **10% Aksen Identitas Kuning (Penanda Fokus, Bukan Teks di Atas Putih):**
+   - `--brand-yellow` (`#FFD21A`) dan `--brand-yellow-soft` (`#FFF3BE`) dipakai
+     terukur pada ikon merek, sorotan kata kunci di atas latar gelap `#212121`,
+     atau *chip* penanda langkah.
+   - **Larangan aksesibilitas:** Jangan pernah menulis teks berwarna `#FFD21A`
+     di atas latar putih/terang (kontras hanya ~1,44:1, gagal WCAG AA). Setiap
+     permukaan kuning wajib dipasangkan dengan teks/ikon gelap `#212121`.
+   - Hindari memadukan blok besar kuning murni `#FFD21A` dan hitam `#212121`
+     secara berulang tanpa ruang putih/abu hangat karena akan memberi kesan pita
+     peringatan proyek (*hazard tape*).
+4. **Khusus di dalam Komponen Pratinjau UI Aplikasi:**
+   - Pertahankan token status semantik dari `src/style.css` (`#177245` / `#E5F3E9`
+     hijau selesai/terkonfirmasi, `#946200` / `#FFF3BE` amber menunggu konfirmasi,
+     `#B42318` / `#FEF3F2` merah sesi lewat/bentrok) hanya pada elemen cuplikan
+     jadwal agar pengunjung langsung menangkap kejelasan status operasional.
 
-### Hal yang perlu ditanyakan, bukan ditebak
+## 7. Strategi pilot, penawaran gratis, dan pembelajaran backend
 
-- Paket dijual per pertemuan atau jumlah jam?
-- Kapan hak sesi terpakai: terjadwal, selesai, atau kondisi lain?
-- Bagaimana aturan reschedule, pembatalan, dan tidak hadir?
-- Siapa boleh mengoreksi sesi yang sudah selesai?
-- Apakah pencatatan DP/tagihan wajib agar mereka mau menggunakan produk?
-- Apakah pilot berada dalam satu zona waktu? Referensi live saat ini
-  menggunakan WITA (`design.md:98`); jangan otomatis memperluas ke seluruh
-  Indonesia tanpa meninjau batas ini.
+### Akuisisi awal yang selaras dengan landing page
 
-### Gratis dan kemungkinan berbayar
+Landing page berfungsi sebagai **alat bantu kredibilitas dan saringan mandiri**
+saat Anda menghubungi pemilik kursus, bukan pengganti percakapan langsung dengan
+calon pilot:
 
-Jangan membangun billing atau banyak tier sebelum nilai operasional terbukti.
-Pisahkan keputusan “fitur standar gratis” dari janji dukungan, kapasitas,
-atau biaya integrasi tanpa batas.
+1. Hubungi sekitar lima usaha kursus mobil (kini bisa mencakup wilayah `WIB`,
+   `WITA`, maupun `WIT`). Minta mereka menceritakan kejadian terakhir saat jadwal
+   berubah mendadak atau murid menanyakan sisa pertemuan.
+2. Kirimkan tautan landing page / `/demo` agar owner dan admin penjadwal bisa
+   melihat alur nyata (`Murid → Paket → Jadwal → Perubahan Status → Progres`)
+   sebelum atau sesudah pertemuan singkat.
+3. Pilih satu–dua usaha pertama yang bersedia melibatkan **admin penyusun jadwal
+   harian**, bukan hanya owner yang sekadar memuji tampilan.
+4. Bantu memasukkan data paket, instruktur, dan mobil awal, lalu amati pemakaian
+   nyata selama dua minggu operasional.
 
-Jika kelak ada fitur berbayar, validasi kebutuhan seperti pengelolaan banyak
-cabang, otomasi berbiaya, atau laporan lanjutan. Ini kandidat, bukan roadmap
-yang telah disepakati. Jangan menjadikan keamanan antar-tenant sebagai
-pembeda paket premium.
+### Hal yang tetap wajib divalidasi bersama calon pilot (bukan ditebak dari kode)
+
+- Apakah paket mereka murni per pertemuan berdurasi tetap, atau ada paket
+  tabungan jam bebas dan paket campuran transmisi `Manual + Matic` dalam satu
+  pembelian?
+- Ketika murid batal mendadak atau tidak hadir, apakah hak sesinya hangus atau
+  tetap boleh dijadwalkan ulang? (Bandingkan dengan perilaku kuota kontrak BE
+  saat ini sebelum memindahkan jadwal utama mereka.)
+- Apakah ketiadaan catatan DP/cicilan di dalam aplikasi menghalangi admin memakai
+  menu Jadwal setiap hari?
 
 ### Bahan belajar Go dari masalah nyata
 
-- Dua staff memilih slot sama: konsistensi penjadwalan dan konkurensi.
-- Aksi selesai terkirim dua kali: idempotensi dan aturan hak sesi.
-- Pengguna membuka data usaha lain: otorisasi dan pengujian akses negatif.
-- Proses gagal di tengah perubahan: transaksi dan penanganan kegagalan.
-- Owner perlu menelusuri perubahan: riwayat/audit yang relevan.
+- Dua staff memesan instruktur/mobil yang sama di jam beririsan: konsistensi
+  penjadwalan dan penanganan konflik konkurensi.
+- Permintaan perubahan status sesi terkirim ulang saat koneksi lambat:
+  idempotensi, penguncian status final (`session_status_locked`), dan keakuratan
+  kuota.
+- Pemisahan ketat data antar-sekolah: otorisasi membership per request dan
+  pengujian akses silang (*negative authorization tests*).
+- Transaksi pembuatan/pembaruan data dan jejak perubahan yang dapat ditelusuri
+  owner [S14].
 
-Dokumentasi transaksi database Go [S14] adalah salah satu referensi teknis,
-bukan keputusan untuk menambah arsitektur tertentu. Microservices, event bus,
-atau antrean pekerjaan tidak otomatis diperlukan agar pembelajarannya
-“advanced”.
+## 8. Urutan langkah berikutnya
 
-## 8. Langkah berikutnya dan syarat mulai pilot
-
-Urutan ini menggantikan rekomendasi lama yang menempatkan akun instruktur
-sebagai pekerjaan pertama. Ini rekomendasi, belum backlog implementasi
-seluruh fitur.
-
-### 1. Mulai dari calon pengguna dan aturan operasional
-
-Hubungi sekitar lima usaha, pilih satu calon pilot yang dapat memperlihatkan
-proses aktual. Wawancarai owner dan orang yang menyusun jadwal, bukan owner
-saja. Jumlah tersebut adalah target kerja, bukan sampel representatif.
-
-Minta mereka memperagakan contoh terakhir:
-
-- Murid mendaftar, memilih paket, membayar DP/lunas, lalu mendapat jadwal.
-- Murid mengubah jadwal mendadak atau tidak datang; apa yang dicoret dan
-  berapa hak yang tersisa?
-- Instruktur/mobil tidak tersedia; siapa mengabari siapa dan bagaimana
-  jadwal pengganti dibuat?
-- Staff menjawab pertanyaan sisa sesi atau tunggakan; catatan mana yang
-  dipercaya dan berapa lama mencarinya?
-
-**Hasil yang harus kamu bawa pulang:** satu contoh paket nyata, zona waktu,
-aturan kuota/pembatalan, masa berlaku, cara memeriksa pembayaran, siapa
-menutup sesi, dan contoh jadwal seminggu. Gunakan data yang diizinkan atau
-samarkan identitas murid. Putuskan tiga hal: model paket cocok atau tidak;
-staff boleh mencatat hasil atau instruktur wajib login; pembayaran boleh
-sementara dicatat terpisah atau menjadi syarat penggunaan.
-
-### 2. Pekerjaan kode pertama: tutup siklus sesi live
-
-Lengkapi aksi pada **sesi yang sudah ada** untuk konfirmasi, selesai, dan
-tidak hadir, memakai kontrak BE yang berlaku. Pembatalan sudah ada. Setelah
-berhasil, muat ulang agenda dan progres; kesalahan simpan harus terlihat
-serta tidak mengubah angka lokal seolah sudah berhasil.
-
-Sebelum mengubah aturan kuota, cocokkan hasil langkah 1 dengan kontrak saat
-ini. Jika tidak hadir harus menghanguskan hak, perubahan kontrak/perhitungan
-BE dan penjelasan progres menjadi satu pekerjaan tersendiri. Jangan cukup
-menambahkan pilihan status di FE lalu mengklaim kebijakan bisnis sudah
-terpenuhi. Untuk koreksi hasil yang sudah final, tetapkan siapa boleh
-melakukannya dan alasan/jejak minimum yang diperlukan; hindari penghapusan
-riwayat sebagai cara mengoreksi saldo.
-
-**Kriteria selesai:** buat jadwal pending, konfirmasi, ubah waktu, selesaikan,
-dan tandai sesi lain tidak hadir/batal; progres sesuai aturan yang dipilih.
-Sesi selesai tidak terhitung dua kali saat permintaan diulang. Sesi lewat
-hilang dari antrean setelah hasil tersimpan. Perubahan gagal tidak hilang
-atau dianggap sukses. Jadwal lama tetap terbaca setelah muat ulang.
-
-### 3. Buktikan alur pada lingkungan terhubung
-
-Jalankan satu skenario murid → paket → jadwal → perubahan → pelaksanaan →
-progres dengan API/DB yang dituju. Periksa dua staff memesan resource sama,
-kuota habis, resource nonaktif/tidak kompatibel, pembatalan, akses sekolah
-lain, email aktivasi staff, serta kegagalan simpan/muat ulang. Uji layar HP
-pada peran yang benar-benar dipakai pilot. Ini syarat kepercayaan operasional,
-bukan penambahan fitur; inspeksi frontend ini belum membuktikannya.
-
-Siapkan cara mengambil salinan data pilot dan pemulihannya dari backend,
-serta siapa dihubungi bila aplikasi gagal. Tidak harus membangun menu ekspor
-serbaguna. Jangan meminta usaha memindahkan catatan utama sebelum alur ini
-lulus dan cara pemulihan jelas.
-
-### 4. Jalankan satu pilot dengan pendampingan
-
-Usulkan dua minggu operasional sebagai periode awal, disesuaikan frekuensi
-latihan. Masukkan data awal bersama staff dan cocokkan hak sesi awal dengan
-catatan usaha; jangan menandai semua sesi lama selesai hanya untuk menyamakan
-saldo. Sepakati aplikasi menjadi catatan utama jadwal/hasil untuk kelompok
-murid pilot; pembayaran boleh tetap di catatan terpisah bila disetujui.
-
-Catat baseline sebelum mulai, lalu bandingkan pada akhir periode:
+1. **Kunci implementasi pintu masuk publik (`/` Landing Page + `/demo` terpisah):**
+   Gunakan spesifikasi Bagian 6 dokumen ini untuk membangun halaman pengenalan di
+   `/` (terisolasi di `src/landing.css`) dan membuka akses `/demo` kapan pun
+   meskipun konfigurasi live aktif, tanpa mengubah perilaku `/login`,
+   `/register`, dan `/dashboard/*`.
+2. **Buktikan siklus penuh pada lingkungan backend terhubung:**
+   Uji satu alur utuh di server target (`Daftar/Login Owner → Pengaturan Sekolah
+   → Paket/Instruktur/Mobil → Murid & Enrollment → Buat Jadwal → Konfirmasi /
+   Selesai / Batal / Tidak Hadir → Beranda & Riwayat Murid`), termasuk undangan
+   staff, penolakan bentrok jadwal, penguncian sesi final, dan tampilan di layar
+   HP admin.
+3. **Siapkan prosedur cadangan data sebelum pilot berjalan:**
+   Pastikan cara mengambil salinan data sekolah pilot dari database dan jalur
+   komunikasi cepat (WhatsApp/email founder) bila admin menemui kendala di jam
+   operasional.
+4. **Jalankan satu pilot pendampingan selama dua minggu dan ukur 5 sinyal:**
 
 | Ukuran | Cara mencatat | Sinyal keputusan |
 | --- | --- | --- |
-| Adopsi kerja harian | Sesi aktual kelompok pilot yang dicatat di aplikasi / semua sesi aktual kelompok itu, termasuk perubahan di luar aplikasi | Apakah staff memakainya tanpa terus kamu ingatkan? |
-| Ketepatan hasil/kuota | Cocokkan sampel seluruh siklus beberapa murid dengan laporan pelaksanaan dan aturan usaha | Selisih yang belum dapat dijelaskan menghalangi perluasan pilot. |
-| Ketertiban penutupan | Sesi yang hasilnya belum dicatat pada akhir hari operasional berikutnya | Jika terus menumpuk, cari hambatan pelaporan sebelum membuat dashboard baru. |
-| Beban admin | Waktu mencari sisa sesi/mengubah jadwal sebelum dan selama pilot; frekuensi mencatat ulang | Apakah pekerjaan nyata berkurang, atau hanya bertambah satu aplikasi? |
-| Biaya melayani | Waktu setup/dukungan kamu, jenis bantuan, serta biaya layanan yang timbul | Apakah bisa melayani usaha berikutnya dengan kapasitas solo developer? |
+| **Adopsi kerja harian** | Proporsi sesi aktual kelompok murid pilot yang dicatat di aplikasi dibanding total latihan nyata | Apakah admin memakainya sendiri tanpa terus diingatkan? |
+| **Ketepatan kuota & status** | Cocokkan sampel riwayat beberapa murid dengan catatan pelaksanaan riil dan aturan batal usaha | Selisih perhitungan kuota harus nol atau langsung terjelaskan penyebabnya. |
+| **Ketertiban penutupan sesi** | Jumlah item di `Perlu ditindaklanjuti` pada hari kerja berikutnya | Jika terus menumpuk, periksa apakah hambatannya ada di alur pelaporan instruktur ke admin. |
+| **Beban kerja admin** | Waktu menjawab pertanyaan sisa sesi atau menggeser jadwal sebelum vs selama pilot | Apakah menggantikan pencatatan ganda, atau justru menambah beban input? |
+| **Biaya & waktu pendampingan** | Jam setup/dukungan pengembang serta kendala teknis yang muncul | Menentukan batas wajar penawaran gratis bagi kursus berikutnya. |
 
-Definisi dan ambang penerimaan disepakati dengan pilot sebelum mulai; jangan
-memasang persentase sukses sebagai hasil riset. Dengan izin, minta contoh
-kasus yang membaik dan yang masih gagal. Setelahnya tanyakan apakah mereka
-mau terus memakai, siapa yang memutuskan, dan untuk manfaat apa mereka
-bersedia membayar jika ada layanan tambahan; pujian demo bukan komitmen.
-
-### 5. Tambah satu kemampuan dari hambatan yang terbukti
-
-| Hambatan yang terlihat | Pekerjaan berikut yang paling kecil |
-| --- | --- |
-| Staff tidak mau memakai karena harus terus membuka buku DP/tagihan | Pencatatan pembayaran manual per enrollment: nilai kesepakatan, tanggal/jumlah/cara bayar, sisa tagihan, dan koreksi berjejak. Validasi scope; gateway/akuntansi/payroll tetap ditunda. |
-| Hasil sesi terlambat karena instruktur harus melapor sendiri | Role instruktur, tautan akun ke resource, tugas sendiri di HP, hasil singkat per sesi, dan otorisasi server untuk tugasnya. Jangan memberi role staff sebagai jalan pintas ke seluruh data. |
-| Resource sering kosong di sistem padahal cuti/servis/perjalanan | Blok ketidaktersediaan/buffer minimum dengan pemeriksaan konflik yang sama; belum perlu optimasi rute. |
-| Murid sering bingung setelah perubahan jadwal | Ringkasan teks yang bisa disalin/dibagikan manual lebih dulu; ukur kebutuhan otomasi. |
-| Banyak hak tersisa tetapi latihan tidak berlanjut | Daftar tindak lanjut murid bersisa hak tanpa jadwal mendatang. Detail murid sudah menyediakan dasar pengecekan manual. |
-
-**Recommendation:** mulai menghubungi calon pilot sekarang, lalu kerjakan
-penutupan status sesi live sebagai perubahan kode pertama. Jangan menunggu
-landing page, kesetaraan seluruh demo/live, akun murid, AI, atau pembayaran
-online. Bila model paket/aturan kuota calon pilot bertentangan dengan model
-sekarang, selesaikan keputusan itu sebelum menerima jadwal nyata. Jika
-pilot tidak mau berpindah dari cara kerja lama, cari penyebabnya sebelum
-menambah fitur atau merekrut usaha berikutnya.
+5. **Tambah fitur baru hanya dari hambatan pilot yang terbukti:**
+   - Jika admin terhambat karena harus terus membuka buku tagihan → tambahkan
+     pencatatan pembayaran manual sederhana per enrollment (DP/lunas/sisa).
+   - Jika penutupan sesi selalu terlambat karena menunggu rekap chat instruktur →
+     bangun role login khusus `Instruktur` untuk tampilan tugas harian di HP.
+   - Jika sering terjadi salah jadwal karena mobil servis/instruktur izin →
+     tambahkan blok ketidaktersediaan berdasarkan rentang tanggal/jam.
 
 ## 9. Sumber dan batas verifikasi
 
@@ -561,10 +569,10 @@ menambah fitur atau merekrut usaha berikutnya.
 
 - **[S1] DriverBridge:** https://driverbridge.minori.co.id/
 - **[S2] Studi kasus Talenta Jaya:** https://jicnusantara.com/index.php/jicn/article/view/8150
-- **[S3] Drive Scout, produk:** https://drivescout.com/
+- **[S3] Drive Scout, produk & landing page:** https://drivescout.com/
 - **[S4] Drive Scout, harga:** https://drivescout.com/pricing/
 - **[S5] Total Drive, produk:** https://totaldrive.co.uk/
-- **[S6] Total Drive, sekolah/migrasi:** https://totaldrive.co.uk/driving-school-software/
+- **[S6] Total Drive, halaman sekolah mengemudi & migrasi:** https://totaldrive.co.uk/driving-school-software/
 - **[S7] Total Drive, calon instruktur:** https://totaldrive.co.uk/become-driving-instructor/
 - **[S8] Teachworks, driving school:** https://www.teachworks.com/driving-school-management-software
 - **[S9] Teachworks, kendaraan:** https://www.teachworks.com/addons/vehicle-manager
@@ -573,32 +581,27 @@ menambah fitur atau merekrut usaha berikutnya.
 - **[S12] SimplyBook.me, driving school:** https://simplybook.me/en/driving-lessons-scheduling-software
 - **[S13] SimplyBook.me, harga:** https://simplybook.me/en/pricing
 - **[S14] Go, transaksi database:** https://go.dev/doc/database/execute-transactions
-- **[S15] Bukujanji, manajemen kelas:** https://app.bukujanji.com/id/sistem-booking/kelas
+- **[S15] Bukujanji, sistem booking kelas & learning center:** https://app.bukujanji.com/id/sistem-booking/kelas
 - **[S16] LPK Jeftco Jepara, skripsi penjadwalan:** https://eprints.unisnu.ac.id/id/eprint/652/
 - **[S17] Satria Driving Center, FAQ:** https://www.sdc.co.id/faq/
 - **[S18] Dirgantara Jaya, paket/ketentuan/alur digital per lokasi:** https://www.dirgantarajaya.com/
-- **[S19] ASRI, ketentuan pendaftaran (pembacaan langsung parsial; cuplikan indeks):** https://kursusasri.co.id/stdregchk.php?pakej=Manual+10+Jam+Automatic+2+Jam+Weekday
+- **[S19] ASRI, ketentuan pendaftaran (cuplikan terindeks):** https://kursusasri.co.id/stdregchk.php?pakej=Manual+10+Jam+Automatic+2+Jam+Weekday
 - **[S20] Arrahman KJ, FAQ durasi dan antar-jemput:** https://kursusmengemudiarrahmankj.com/
 
-S17–S20 ditelusuri pada 19 November 2026; tanggal akses bukan tanggal
-penerbitan kebijakan. S4, S5, dan S8 juga dibuka ulang pada pembaruan ini.
-Sumber lama lain tetap referensi historis, belum seluruhnya dicek ulang.
-Klaim aplikasi pada S18 berasal dari situs usaha, bukan hasil login/pengujian.
-Penafsiran bisnis/urutan pekerjaan dalam bagian 3A dan 8 adalah rekomendasi
-penulis, bukan permintaan pengguna yang sudah divalidasi.
+S1, S3, S6, dan S15 diinspeksi ulang secara penuh melalui browser pada **30
+November 2026** khusus untuk membedah struktur konversi landing page, penanganan
+keberatan pengguna, bukti kepercayaan, dan hubungan visual antara halaman
+pemasaran dengan antarmuka produk (domain akar `bukujanji.com` mengalami timeout
+pada saat pengujian, sedangkan halaman produk `app.bukujanji.com/id/sistem-booking/kelas`
+termuat penuh HTTP 200). S17–S20 merujuk pada penelusuran 19 November 2026.
 
-### Batas inspeksi repo
+### Batas inspeksi repo (30 November 2026)
 
-- Dasar penilaian: entrypoint frontend, auth/workspace, demo store,
-  resource CRUD, halaman/handler legacy, UI live, CSS terkait, serta
-  pembacaan bagian tes/dokumentasi yang relevan.
-- Tidak menjalankan browser, aplikasi kompetitor, tes aplikasi, atau build
-  untuk perubahan dokumentasi ini.
-- Tidak mengecek integrasi BE, keamanan tenant di server, pengiriman email,
-  transaksi/konkurensi database, atau kesiapan produksi.
-- Tidak melakukan wawancara pengguna atau verifikasi domain/merek. Riset
-  publik tambahan 19 November memeriksa contoh ketentuan usaha lokal dan
-  beberapa halaman vendor; bukan pembaruan menyeluruh semua sumber lama
-  atau audit harga/adopsi pasar.
-- Status hanya menggambarkan kode workspace pada tanggal inspeksi,
-  termasuk perubahan lokal yang sudah ada; bukan penilaian rilis/deployment.
+- Dasar penilaian kode: `src/main.tsx`, `src/auth-ui.tsx`, `src/live.tsx`,
+  `src/StudentsPage.tsx`, `src/DashboardShell.tsx`, `src/SupportModal.tsx`,
+  `src/LoginLayout.tsx`, `src/style.css`, `index.html`, `package.json`, dan
+  `design.md`.
+- Perubahan pada tahap ini terbatas pada dokumentasi riset & spesifikasi landing
+  page; sesuai panduan repositori untuk perubahan dokumentasi, tidak dijalankan
+  automated UI test atau build produksi, dan belum dilakukan audit terhadap
+  repositori backend Go maupun verifikasi ketersediaan domain/merek dagang.

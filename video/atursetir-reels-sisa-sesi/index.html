@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AturSetir · Reels Sisa Sesi (9:16)</title>
+  <script src="assets/gsap.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: #212121; background: #f7f6f3; font-family: Inter, system-ui, sans-serif; }
+    #atursetir-reels-sisa-sesi { position: relative; width: 100%; height: 100%; overflow: hidden; background: #f7f6f3; }
+  </style>
+</head>
+<body>
+  <main id="atursetir-reels-sisa-sesi" data-composition-id="atursetir-reels-sisa-sesi" data-start="0" data-duration="14" data-width="1080" data-height="1920" data-fps="30">
+    <div id="reels-scene" class="clip" data-composition-id="reels-scene" data-composition-src="compositions/reels.html" data-start="0" data-duration="14" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+    <audio id="sfx-open" class="clip" src="assets/click.mp3" data-start="1.54" data-duration="0.36" data-volume="0.85" data-track-index="1"></audio>
+    <audio id="sfx-progress" class="clip" src="assets/pop.mp3" data-start="4.35" data-duration="0.4" data-volume="0.6" data-track-index="1"></audio>
+  </main>
+  <script>
+    window.__timelines ??= {};
+    window.__timelines['atursetir-reels-sisa-sesi'] = gsap.timeline({ paused: true });
+  </script>
+</body>
+</html>

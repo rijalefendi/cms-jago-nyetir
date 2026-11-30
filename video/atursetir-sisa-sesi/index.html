@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AturSetir · Cek sisa sesi murid</title>
+  <script src="assets/gsap.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: #212121; background: #f7f6f3; font-family: system-ui, sans-serif; }
+    #atursetir-sisa-sesi { position: relative; width: 100%; height: 100%; overflow: hidden; background: #f7f6f3; }
+  </style>
+</head>
+<body>
+  <main id="atursetir-sisa-sesi" data-composition-id="atursetir-sisa-sesi" data-start="0" data-duration="14" data-width="1920" data-height="1080" data-fps="30">
+    <div id="quota-feature" class="clip" data-composition-id="quota-feature" data-composition-src="compositions/quota.html" data-start="0" data-duration="14" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+  </main>
+  <script>
+    window.__timelines ??= {};
+    window.__timelines['atursetir-sisa-sesi'] = gsap.timeline({ paused: true });
+  </script>
+</body>
+</html>
