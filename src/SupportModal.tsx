@@ -1,5 +1,5 @@
-import React, { useId, useState } from "react";
-import type { School } from "./auth";
+import React, { useId, useRef, useState } from "react";
+import { ApiError, type Api, type School } from "./auth";
 import { Button, Icon, Modal } from "./ui";
 
 type Category = "bug" | "feature" | "question" | "other";
@@ -27,10 +27,12 @@ function validateField(name: "subject" | "message", value: string) {
     if (!trimmed) return "Subjek singkat wajib diisi.";
     if (trimmed.length < 4)
       return "Subjek minimal 4 karakter agar mudah ditindaklanjuti.";
+    if (trimmed.length > 120) return "Subjek maksimal 120 karakter.";
   }
   if (name === "message") {
     if (!trimmed) return "Detail masukan atau keluhan wajib diisi.";
     if (trimmed.length < 10) return "Tuliskan detail minimal 10 karakter.";
+    if (trimmed.length > 1000) return "Detail maksimal 1000 karakter.";
   }
   return "";
 }
@@ -40,12 +42,16 @@ export function SupportModal({
   userEmail,
   pageTitle,
   demo = false,
+  api,
+  onLoginAgain,
   onClose,
 }: {
   school: School | null;
   userEmail?: string;
   pageTitle: string;
   demo?: boolean;
+  api?: Api;
+  onLoginAgain?: () => void;
   onClose: () => void;
 }) {
   const idPrefix = useId();
@@ -56,33 +62,16 @@ export function SupportModal({
   });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [unauthorized, setUnauthorized] = useState(false);
+  const pending = useRef(false);
 
   const categoryLabel =
     CATEGORIES.find((item) => item.value === values.category)?.label ||
     "Masukan";
   const schoolLabel = school?.name || "Belum ada sekolah";
   const accountLabel = userEmail || (demo ? "Mode demo" : "Pengguna masuk");
-  const roleLabel = demo
-    ? "Demo"
-    : school?.role === "owner"
-      ? "Owner"
-      : school?.role === "staff"
-        ? "Staff"
-        : "Belum diketahui";
-
-  const mailtoHref = (() => {
-    const subject = `[${categoryLabel}] ${values.subject.trim()}`;
-    const body = [
-      values.message.trim(),
-      "",
-      "---",
-      `Sekolah: ${schoolLabel}`,
-      `Akun: ${accountLabel} (${roleLabel})`,
-      `Halaman: ${pageTitle}`,
-    ].join("\n");
-    return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  })();
-
   function handleBlur(name: "subject" | "message", value: string) {
     if (!value && !errors[name]) return;
     setErrors((current) => ({
@@ -101,8 +90,9 @@ export function SupportModal({
     }
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending.current) return;
     const nextErrors: FieldErrors = {
       subject: validateField("subject", values.subject),
       message: validateField("message", values.message),
@@ -118,7 +108,47 @@ export function SupportModal({
       element?.focus();
       return;
     }
-    setSubmitted(true);
+    if (!CATEGORIES.some((item) => item.value === values.category)) {
+      setSubmitError("Pilih jenis masukan yang valid.");
+      return;
+    }
+    if (demo) {
+      setSubmitted(true);
+      return;
+    }
+    pending.current = true;
+    setBusy(true);
+    setSubmitError("");
+    setUnauthorized(false);
+    try {
+      if (!api) throw new ApiError("Sesi tidak tersedia.", 401);
+      await api("/support-feedback", "POST", {
+        category: values.category,
+        subject: values.subject.trim(),
+        message: values.message.trim(),
+        ...(pageTitle ? { page: pageTitle.slice(0, 60) } : {}),
+      });
+      setSubmitted(true);
+    } catch (error) {
+      const status = error instanceof ApiError ? error.status : 0;
+      setUnauthorized(status === 401);
+      setSubmitError(
+        status === 400
+          ? "Input belum valid. Periksa kembali isi form."
+          : status === 401
+            ? "Sesi tidak dapat diverifikasi. Silakan masuk ulang."
+            : status === 403
+              ? "Email akun belum terverifikasi. Periksa email untuk verifikasi akun."
+              : status === 429
+                ? "Batas 5 laporan per jam tercapai. Coba lagi nanti."
+                : status === 0
+                  ? "Status pengiriman belum pasti. Laporan mungkin sudah tersimpan; periksa sebelum mengirim ulang."
+                  : "Gagal mengirim laporan. Silakan coba lagi nanti.",
+      );
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   }
 
   function resetForm() {
@@ -131,7 +161,9 @@ export function SupportModal({
     <Modal
       title="Bantuan & Masukan"
       desc="Laporkan kendala aplikasi atau kirim saran pengembangan AturSetir."
-      onClose={onClose}
+      onClose={() => {
+        if (!pending.current) onClose();
+      }}
     >
       {submitted ? (
         <>
@@ -141,11 +173,13 @@ export function SupportModal({
                 <Icon name="check" />
               </span>
               <div>
-                <strong>Draf masukan siap dikirim</strong>
+                <strong>
+                  {demo ? "Simulasi masukan selesai" : "Laporan sudah diterima"}
+                </strong>
                 <p>
-                  Pengiriman email otomatis dari server belum aktif. Gunakan
-                  tombol di bawah untuk mengirim lewat aplikasi email Anda ke{" "}
-                  <strong>{SUPPORT_EMAIL}</strong>.
+                  {demo
+                    ? "Masukan ini hanya simulasi dan tidak dikirim."
+                    : "Laporan Anda sudah tersimpan. Terima kasih atas masukannya."}
                 </p>
               </div>
             </div>
@@ -172,9 +206,6 @@ export function SupportModal({
           </div>
           <div className="modal-foot support-foot">
             <Button onClick={resetForm}>Buat masukan lain</Button>
-            <a className="btn btn-quiet" href={mailtoHref}>
-              Buka aplikasi email
-            </a>
             <Button variant="primary" onClick={onClose}>
               Tutup
             </Button>
@@ -268,41 +299,28 @@ export function SupportModal({
               </div>
             </div>
 
-            <div
-              className="support-context"
-              aria-label="Konteks otomatis yang disertakan"
-            >
-              <div className="support-context-title">
-                <Icon name="info" extra="sm" />
-                <span>Konteks otomatis disertakan</span>
-              </div>
-              <dl className="support-context-grid">
-                <div>
-                  <dt>Sekolah</dt>
-                  <dd>{schoolLabel}</dd>
-                </div>
-                <div>
-                  <dt>Akun</dt>
-                  <dd>{accountLabel}</dd>
-                </div>
-                <div>
-                  <dt>Halaman</dt>
-                  <dd>{pageTitle}</dd>
-                </div>
-                <div>
-                  <dt>Tujuan email</dt>
-                  <dd>{SUPPORT_EMAIL}</dd>
-                </div>
-              </dl>
-            </div>
+            {submitError && (
+              <p className="form-error visible" role="alert">
+                {submitError}{" "}
+                {unauthorized && onLoginAgain && (
+                  <button
+                    type="button"
+                    className="inline-link"
+                    onClick={onLoginAgain}
+                  >
+                    Masuk ulang
+                  </button>
+                )}
+              </p>
+            )}
           </div>
 
           <div className="modal-foot support-foot">
-            <Button data-action="close-modal" onClick={onClose}>
+            <Button data-action="close-modal" onClick={onClose} disabled={busy}>
               Batal
             </Button>
-            <Button variant="primary" type="submit">
-              Kirim masukan
+            <Button variant="primary" type="submit" disabled={busy}>
+              {busy ? "Mengirim..." : "Kirim masukan"}
             </Button>
           </div>
         </form>

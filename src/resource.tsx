@@ -33,7 +33,10 @@ export type ColumnDef = {
     | "total_sessions"
     | "session_duration_minutes"
     | "price"
-    | "phone" | "package" | "progress" | "next_session";
+    | "phone"
+    | "package"
+    | "progress"
+    | "next_session";
   label: string;
   sortable?: boolean;
 };
@@ -138,7 +141,6 @@ export const packageConfig: ResourceConfig = {
       key: "description",
       label: "Deskripsi (opsional)",
       type: "textarea",
-      hint: "Teks bebas. Gunakan Enter untuk baris baru, • atau - untuk bullet, dan 1. 2. untuk daftar bernomor. Bukan HTML.",
     },
   ],
   collection: "packages",
@@ -241,7 +243,8 @@ export const instructorConfig: ResourceConfig = {
       !form.active &&
       assigned.some(
         (s: Row) =>
-          s.date >= isoDay(new Date(), db.timezone) && ["Menunggu konfirmasi", "Terkonfirmasi"].includes(s.status),
+          s.date >= isoDay(new Date(), db.timezone) &&
+          ["Menunggu konfirmasi", "Terkonfirmasi"].includes(s.status),
       )
     )
       return {
@@ -310,7 +313,8 @@ export const vehicleConfig: ResourceConfig = {
       !form.active &&
       assigned.some(
         (s: Row) =>
-          s.date >= isoDay(new Date(), db.timezone) && ["Menunggu konfirmasi", "Terkonfirmasi"].includes(s.status),
+          s.date >= isoDay(new Date(), db.timezone) &&
+          ["Menunggu konfirmasi", "Terkonfirmasi"].includes(s.status),
       )
     )
       return {
@@ -387,7 +391,8 @@ export function ResourceView({
   onEdit,
   onDelete,
   canDelete = true,
-  renderCell, renderActions,
+  renderCell,
+  renderActions,
 }: {
   renderCell?: (row: Row, key: string) => React.ReactNode;
   renderActions?: (row: Row) => React.ReactNode;
@@ -518,7 +523,8 @@ export function ResourceView({
     ) : (
       <Badge status={r.active ? "Aktif" : "Nonaktif"} />
     );
-  const cell = (r: Row, key: string) => renderCell?.(r, key) ?? defaultCell(r, key);
+  const cell = (r: Row, key: string) =>
+    renderCell?.(r, key) ?? defaultCell(r, key);
   return (
     <>
       {heading}
@@ -544,10 +550,37 @@ export function ResourceView({
         </div>
         {variant === "live" && busy ? (
           <div role="status">
-            <div className="instructor-empty">Memuat {config.singular.toLowerCase()}…</div>
-            <div className="instructor-table-scroll loading-skeleton" aria-hidden="true">
-              <table className="instructor-table"><thead><tr>{[...config.columns.map(c => c.label), "Aksi"].map(label => <th key={label}>{label}</th>)}</tr></thead>
-                <tbody>{Array.from({ length: 5 }, (_, row) => <tr key={row}>{config.columns.map(c => <td key={c.key}><span className="skeleton-bar" /></td>)}<td><span className="skeleton-bar" /></td></tr>)}</tbody>
+            <div className="instructor-empty">
+              Memuat {config.singular.toLowerCase()}…
+            </div>
+            <div
+              className="instructor-table-scroll loading-skeleton"
+              aria-hidden="true"
+            >
+              <table className="instructor-table">
+                <thead>
+                  <tr>
+                    {[...config.columns.map((c) => c.label), "Aksi"].map(
+                      (label) => (
+                        <th key={label}>{label}</th>
+                      ),
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {Array.from({ length: 5 }, (_, row) => (
+                    <tr key={row}>
+                      {config.columns.map((c) => (
+                        <td key={c.key}>
+                          <span className="skeleton-bar" />
+                        </td>
+                      ))}
+                      <td>
+                        <span className="skeleton-bar" />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
               </table>
             </div>
           </div>
@@ -607,34 +640,42 @@ export function ResourceView({
                 {result.items.map((r) => (
                   <tr key={r.id}>
                     {config.columns.map((c) => (
-                      <td key={c.key} data-label={c.label}>{cell(r, c.key)}</td>
+                      <td key={c.key} data-label={c.label}>
+                        {cell(r, c.key)}
+                      </td>
                     ))}
                     <td>
                       <div className="instructor-actions">
-                        {renderActions ? renderActions(r) : <><button
-                          type="button"
-                          className="table-icon-action"
-                          data-action={`edit-${config.actionKey}`}
-                          data-id={r.id}
-                          aria-label={`Ubah ${r.name}`}
-                          title="Ubah"
-                          onClick={() => onEdit(r)}
-                        >
-                          <Icon name="edit" extra="sm" />
-                        </button>
-                        {canDelete && (
-                          <button
-                            type="button"
-                            className="table-icon-action danger"
-                            data-action={`delete-${config.actionKey}`}
-                            data-id={r.id}
-                            aria-label={`Hapus ${r.name}`}
-                            title="Hapus"
-                            onClick={() => onDelete(r)}
-                          >
-                            <Icon name="trash" extra="sm" />
-                          </button>
-                        )}</>}
+                        {renderActions ? (
+                          renderActions(r)
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              className="table-icon-action"
+                              data-action={`edit-${config.actionKey}`}
+                              data-id={r.id}
+                              aria-label={`Ubah ${r.name}`}
+                              title="Ubah"
+                              onClick={() => onEdit(r)}
+                            >
+                              <Icon name="edit" extra="sm" />
+                            </button>
+                            {canDelete && (
+                              <button
+                                type="button"
+                                className="table-icon-action danger"
+                                data-action={`delete-${config.actionKey}`}
+                                data-id={r.id}
+                                aria-label={`Hapus ${r.name}`}
+                                title="Hapus"
+                                onClick={() => onDelete(r)}
+                              >
+                                <Icon name="trash" extra="sm" />
+                              </button>
+                            )}
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -644,15 +685,27 @@ export function ResourceView({
           </div>
         ) : (
           <EmptyState
-            icon={{ instructor: "teacher", car: "car", package: "package", student: "student" }[config.actionKey] || "clipboard"}
+            icon={
+              {
+                instructor: "teacher",
+                car: "car",
+                package: "package",
+                student: "student",
+              }[config.actionKey] || "clipboard"
+            }
             title={
               query
                 ? `${config.singular} tidak ditemukan`
                 : `Belum ada ${config.singular.toLowerCase()}`
             }
-            description={query ? "Coba kata kunci lain atau hapus pencarian." : `Tambahkan ${config.singular.toLowerCase()} untuk memulai.`}
+            description={
+              query
+                ? "Coba kata kunci lain atau hapus pencarian."
+                : `Tambahkan ${config.singular.toLowerCase()} untuk memulai.`
+            }
             action={
-              variant === "demo" && !query && (
+              variant === "demo" &&
+              !query && (
                 <Button
                   variant="primary"
                   sm
@@ -671,8 +724,10 @@ export function ResourceView({
         >
           <span>
             Menampilkan {result.total ? (result.page - 1) * 10 + 1 : 0}
-            {Math.min(result.page * 10, result.total) > (result.total ? (result.page - 1) * 10 + 1 : 0) && `–${Math.min(result.page * 10, result.total)}`} dari {result.total}{" "}
-            {config.plural}
+            {Math.min(result.page * 10, result.total) >
+              (result.total ? (result.page - 1) * 10 + 1 : 0) &&
+              `–${Math.min(result.page * 10, result.total)}`}{" "}
+            dari {result.total} {config.plural}
           </span>
           <div className="instructor-pages">
             <button
@@ -727,8 +782,7 @@ function resolveDemoSchool() {
   return (
     demoSchools.find(
       (s) => s.id === localStorage.getItem("active-demo-school"),
-    ) ||
-    demoSchools[0]
+    ) || demoSchools[0]
   );
 }
 
@@ -794,7 +848,10 @@ export function DemoResourcePage({ page }: { page: string }) {
       dialog?.type === "form" && dialog.row
         ? db[config.collection].find((x: Row) => x.id === dialog.row!.id)
         : null;
-    const error = config.demoValidate(form, existing, { ...db, timezone: db.schoolProfile?.timezone || school.timeZone });
+    const error = config.demoValidate(form, existing, {
+      ...db,
+      timezone: db.schoolProfile?.timezone || school.timeZone,
+    });
     if (error) {
       setError(error.message, error.field);
       return;
@@ -1019,7 +1076,9 @@ export function ServerCrudPage({
     setSaving(true);
     try {
       await onSave(form, editing);
-      showToast(`${config.singular} berhasil ${editing ? "diubah" : "ditambahkan"}.`);
+      showToast(
+        `${config.singular} berhasil ${editing ? "diubah" : "ditambahkan"}.`,
+      );
       setDialog(null);
       setActionError("");
       if (page !== 1) setPage(1);
@@ -1049,11 +1108,22 @@ export function ServerCrudPage({
     }
   };
   const heading = (
-    <PageHeading label={config.label} actions={
-      <Button variant="primary" icon="plus" data-action={`add-${config.actionKey}`} onClick={() => {
-        setActionError(""); setDialog({ type: "form", row: null });
-      }}>Tambah {config.singular.toLowerCase()}</Button>
-    } />
+    <PageHeading
+      label={config.label}
+      actions={
+        <Button
+          variant="primary"
+          icon="plus"
+          data-action={`add-${config.actionKey}`}
+          onClick={() => {
+            setActionError("");
+            setDialog({ type: "form", row: null });
+          }}
+        >
+          Tambah {config.singular.toLowerCase()}
+        </Button>
+      }
+    />
   );
   return (
     <>

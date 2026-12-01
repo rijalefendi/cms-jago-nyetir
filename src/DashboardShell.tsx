@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { IconSprite } from "./IconSprite";
-import type { School } from "./auth";
+import type { Api, School } from "./auth";
 import { Icon } from "./ui";
 import { BrandIcon } from "./BrandIcon";
 import { SupportModal } from "./SupportModal";
@@ -35,6 +35,7 @@ export function DashboardShell({
   demo,
   page,
   userEmail,
+  api,
   onNavigate,
   locked = false,
   loggingOut,
@@ -45,6 +46,7 @@ export function DashboardShell({
   demo?: { id: string; schools: readonly { id: string; name: string }[]; onChange: (id: string) => void };
   page: string;
   userEmail?: string;
+  api?: Api;
   onNavigate: (page: string) => void;
   locked?: boolean;
   loggingOut: boolean;
@@ -234,8 +236,10 @@ export function DashboardShell({
         <SupportModal
           school={school}
           userEmail={userEmail}
-          pageTitle={page === "invitations" ? "Staf" : title}
+          pageTitle={page === "invitations" ? "Staf" : page ? title : ""}
           demo={Boolean(demo)}
+          api={api}
+          onLoginAgain={onLogout}
           onClose={() => setSupportOpen(false)}
         />
       )}

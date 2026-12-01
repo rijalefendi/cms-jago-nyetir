@@ -42,6 +42,8 @@ export async function request(userId: string, path: string, method = 'GET', body
     const refreshed = await supabase!.auth.refreshSession();
     if (!refreshed.error && refreshed.data.session?.user.id === userId) return request(userId, path);
   }
+  if (path === '/support-feedback' && res.status === 201) return null;
+  if (path === '/support-feedback' && res.ok) throw new ApiError('Hasil pengiriman belum diketahui.', 0);
   let raw: string;
   try { raw = await res.text(); } catch { throw new ApiError('Hasil permintaan belum diketahui. Periksa data sebelum mengambil tindakan.', 0); }
   let result;

@@ -469,7 +469,7 @@ export function LiveApp({ school: profile, api, initialPage, userEmail, onNaviga
       : <>{jump('instructors', 'Buka menu Instruktur')}{jump('students', 'Buka menu Murid')}</>;
     return <section className="notice onboarding-chain" aria-label="Langkah persiapan berikutnya"><strong>Mobil aktif sudah tercatat.</strong><p>Tambahkan mobil lain jika perlu, atau lanjut ke langkah berikutnya agar jadwal siap dibuat.</p><div className="student-detail-actions">{actions}</div></section>;
   };
-  return <DashboardShell school={profile} page={page} userEmail={userEmail} loggingOut={loggingOut} onLogout={onLogout} onNavigate={jumpToPage}>{error && !editorOpen && <p role="alert" className="notice">{error}<button className="btn btn-quiet" onClick={refresh}>Coba lagi</button></p>}
+  return <DashboardShell school={profile} page={page} userEmail={userEmail} api={api} loggingOut={loggingOut} onLogout={onLogout} onNavigate={jumpToPage}>{error && !editorOpen && <p role="alert" className="notice">{error}<button className="btn btn-quiet" onClick={refresh}>Coba lagi</button></p>}
       {page === 'home' ? <Home school={school} api={api} progress={progress} markProgress={markProgress} onNavigate={jumpToPage} onSchedule={date => {
         if (date) {
           setRange({ from: date, to: date });
