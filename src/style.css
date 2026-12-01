@@ -426,6 +426,8 @@
 .student-enrollment-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .student-enrollment-heading h4,.student-purchase h4{font-size:13px;line-height:1.5;margin:0}
 .student-enrollment .detail-row{padding:9px 0;gap:12px}
+.student-progress{display:grid;gap:4px;padding:10px 0;font-size:13px;line-height:1.5}
+.student-progress span{color:var(--text-muted);font-size:12px}
 .student-package-meta{margin:7px 0 12px;color:var(--text-muted);font-size:11px;line-height:1.6}
 .student-session-history{list-style:none;padding:0;margin:0}
 .student-session-history li{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border-subtle)}

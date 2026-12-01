@@ -39,6 +39,8 @@ export function StudentsPage({ schoolId, timeZone = 'Asia/Makassar', api, onSche
   const [packageId, setPackageId] = useState('');
   const [purchaseError, setPurchaseError] = useState('');
   const [purchased, setPurchased] = useState('');
+  const [purchaseOpen, setPurchaseOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const purchaseLock = React.useRef(false);
   const purchaseFeedback = React.useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
@@ -125,7 +127,7 @@ export function StudentsPage({ schoolId, timeZone = 'Asia/Makassar', api, onSche
           return next ? `${next.date}, ${next.start}` : 'Belum dijadwalkan';
         }
       }}
-      renderActions={row => <><button type="button" className="table-icon-action" data-student={api ? undefined : row.id} aria-label={`Lihat detail ${row.name}`} title="Lihat detail" onClick={() => { if (api) { setDetailBusy(true); setHistoryBusy(true); setDetailError(''); setHistoryError(''); setDetail(row); } else setDetail(row); }}><Icon name="info" extra="sm" /></button>{api && <button type="button" className="table-icon-action" aria-label={`Ubah data ${row.name}`} title="Ubah data" onClick={() => setEditing(row)}><Icon name="edit" extra="sm" /></button>}</>} />
+      renderActions={row => <><button type="button" className="table-icon-action" data-student={api ? undefined : row.id} aria-label={`Lihat detail ${row.name}`} title="Lihat detail" onClick={() => { setPurchaseOpen(false); setHistoryOpen(false); if (api) { setDetailBusy(true); setHistoryBusy(true); setDetailError(''); setHistoryError(''); setDetail(row); } else setDetail(row); }}><Icon name="info" extra="sm" /></button>{api && <button type="button" className="table-icon-action" aria-label={`Ubah data ${row.name}`} title="Ubah data" onClick={() => setEditing(row)}><Icon name="edit" extra="sm" /></button>}</>} />
     {!api && editing !== undefined && <FormModal title="Tambah murid" desc="Input peserta untuk simulasi penjadwalan." formName="add-student" fields={[
       { key: 'name', label: 'Nama murid', required: true, maxLength: 70 }, { key: 'phone', label: 'WhatsApp (opsional)' },
       { key: 'package', label: 'Paket contoh', type: 'select', search: true, options: ['Pemanasan ? Matic', 'Pemanasan ? Manual', 'Makin Lancar ? Matic', 'Makin Lancar ? Manual', 'Siap Jalan ? Matic', 'Siap Jalan ? Manual'] },
@@ -139,7 +141,7 @@ export function StudentsPage({ schoolId, timeZone = 'Asia/Makassar', api, onSche
     }} />}
     {!api && detail && <Modal title={detail.name} desc="Data peserta simulasi" onClose={() => setDetail(null)}><div className="modal-content">
       {[['Paket', detail.package], ['Status', detail.status], ['Progres tercatat', `${detail.done} dari ${detail.total} sesi (demo)`], ['WhatsApp', detail.phone || 'Belum disimpan']].map(([key, value]) => <div className="detail-row" key={key}><span>{key}</span><strong>{value}</strong></div>)}
-      <h3 className="panel-title">Riwayat jadwal</h3>{db.sessions.filter((s: Row) => s.studentId === detail.id).sort((a: Row, b: Row) => (a.date + a.start).localeCompare(b.date + b.start)).map((s: Row) => <div className="detail-row" key={s.id}><span>{s.date} ? {s.start}</span><Badge status={s.status} /></div>)}
+      <div className="student-detail-section"><Button aria-expanded={historyOpen} aria-controls="demo-student-history" onClick={() => setHistoryOpen(!historyOpen)}>{historyOpen ? 'Tutup riwayat jadwal' : 'Lihat riwayat jadwal'}</Button><div id="demo-student-history">{historyOpen && (db.sessions.filter((s: Row) => s.studentId === detail.id).sort((a: Row, b: Row) => (a.date + a.start).localeCompare(b.date + b.start)).map((s: Row) => <div className="detail-row" key={s.id}><span>{s.date} · {s.start}</span><Badge status={s.status} /></div>))}</div></div>
     </div><div className="modal-foot"><Button data-action="close-modal" onClick={() => setDetail(null)}>Tutup</Button><Button variant="primary" icon="plus" onClick={() => { const student = detail; setDetail(null); onSchedule?.(student, ''); }}>Jadwalkan sesi</Button></div></Modal>}
     {api && editing !== undefined && <FormModal title={editing ? 'Ubah murid' : 'Tambah murid'} desc="Nama wajib diisi. Telepon opsional." formName="save-student" fields={config.fields} row={editing} submitLabel="Simpan murid" busy={saving} onClose={() => setEditing(undefined)} onSubmit={async (form, _image, setError) => {
       setSaving(true);
@@ -154,7 +156,7 @@ export function StudentsPage({ schoolId, timeZone = 'Asia/Makassar', api, onSche
     }} />}
     {api && createdStudent && <Modal title="Murid berhasil ditambahkan" desc={createdStudent.id ? 'Mau tambahkan paket sekarang?' : 'ID murid belum tersedia. Buka detail murid dari daftar untuk menambahkan paket.'} onClose={() => setCreatedStudent(null)}>
       <div className="modal-content"><div className="student-detail-actions">
-        {createdStudent.id && <Button variant="primary" onClick={() => { setDetailBusy(true); setHistoryBusy(true); setDetail(createdStudent); setCreatedStudent(null); }}>Tambah paket</Button>}
+        {createdStudent.id && <Button variant="primary" onClick={() => { setPurchaseOpen(true); setHistoryOpen(false); setDetailBusy(true); setHistoryBusy(true); setDetail(createdStudent); setCreatedStudent(null); }}>Tambah paket</Button>}
         <Button onClick={() => setCreatedStudent(null)}>Nanti saja</Button>
       </div></div>
     </Modal>}
@@ -174,19 +176,16 @@ export function StudentsPage({ schoolId, timeZone = 'Asia/Makassar', api, onSche
             return <section className="student-enrollment" key={e.id} aria-label={`Paket ${e.package_name}`}>
               <div className="student-enrollment-heading"><h4>{e.package_name}</h4><Badge status={e.status} /></div>
               <p className="student-package-meta">{e.total_sessions} pertemuan · {e.transmission} · {e.session_duration_minutes} menit</p>
-              <div className="detail-row"><span>Harga kesepakatan</span><strong>{new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(e.agreed_price)}</strong></div>
               {hasProgress ? <>
-                <div className="detail-row"><span>Selesai: </span><strong>{done}/{e.total_sessions}</strong></div>
-                <div className="detail-row"><span>Sisa belum selesai: </span><strong>{e.total_sessions - done}</strong></div>
-                <div className="detail-row"><span>Terjadwal belum selesai: </span><strong>{booked}</strong></div>
-                <div className="detail-row"><span>Belum dijadwalkan: </span><strong>{e.remaining_sessions}</strong></div>
+                <div className="student-progress"><strong>{done} dari {e.total_sessions} sesi selesai</strong><strong>Sisa {e.total_sessions - done} sesi</strong><span>{booked} terjadwal · {e.remaining_sessions} belum dijadwalkan</span></div>
               </> : <p className="notice" role="status">Progres belum tersedia dari server.</p>}
               {e.status !== 'Aktif' && <p className="student-package-meta">Paket ini tidak aktif untuk penjadwalan baru.</p>}
               <div className="detail-row"><span>Sesi berikutnya</span><strong>{historyBusy ? 'Memuat…' : historyError ? 'Belum dapat dimuat' : next ? `${next.session_date}, ${next.start_time.slice(0, 5)}` : 'Belum ada jadwal mendatang'}</strong></div>
+              <div className="detail-row"><span>Harga kesepakatan</span><strong>{new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(e.agreed_price)}</strong></div>
             </section>;
           }) : <div className="instructor-empty"><strong>Belum ada paket</strong><p>Tambahkan paket di bawah untuk mencatat hak sesi murid.</p></div>}
           {enrollments.length > 0 && <p className="student-package-meta">Sesi menunggu konfirmasi dan terkonfirmasi mencadangkan kuota. Sesi dibatalkan atau tidak hadir tidak memakai kuota.</p>}
-          {!purchased && <form className="student-purchase" aria-busy={saving} aria-labelledby="student-purchase-title" onSubmit={async event => {
+          {!purchased && <><Button aria-expanded={purchaseOpen} aria-controls="student-purchase-content" disabled={saving} onClick={() => setPurchaseOpen(!purchaseOpen)}>{purchaseOpen ? 'Tutup tambah paket' : 'Tambah paket'}</Button><div id="student-purchase-content">{purchaseOpen && <form className="student-purchase" aria-busy={saving} aria-labelledby="student-purchase-title" onSubmit={async event => {
             event.preventDefault();
             if (!chosenPackage || purchaseLock.current) return;
             purchaseLock.current = true; setSaving(true); setPurchaseError('');
@@ -202,12 +201,13 @@ export function StudentsPage({ schoolId, timeZone = 'Asia/Makassar', api, onSche
             {chosenPackage && <div className="student-package-preview"><strong>{chosenPackage.name}</strong><p>{chosenPackage.total_sessions} pertemuan · {chosenPackage.transmission} · {chosenPackage.session_duration_minutes} menit</p><strong>{new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(chosenPackage.normal_price)}</strong></div>}
             {purchaseError && <div ref={purchaseFeedback} className="notice form-feedback" role="alert" tabIndex={-1}>{purchaseError}</div>}
             <Button variant="primary" type="submit" disabled={saving || !chosenPackage}>{saving ? 'Menyimpan...' : 'Tambahkan paket'}</Button>
-          </form>}
+          </form>}</div></>}
         </>}
         </section>
         <section className="student-detail-section" aria-labelledby="student-history-title" aria-busy={historyBusy}>
         <h3 id="student-history-title">Riwayat sesi</h3>
-        {historyBusy ? <div className="instructor-empty" role="status">Memuat riwayat sesi…</div> : historyError ? <div className="instructor-load-error" role="alert"><strong>{historyError}</strong><Button sm onClick={() => setHistoryRevision(n => n + 1)}>Coba lagi</Button></div> : sessions.length ? <ol className="student-session-history">{sessions.map(s => <li key={s.id}><div><strong>{s.session_date} · {s.start_time.slice(0, 5)}–{s.end_time.slice(0, 5)}</strong><p>{enrollments.find(e => e.id === s.enrollment_id)?.package_name || (detailBusy || detailError ? 'Informasi paket belum dimuat' : 'Paket tidak tersedia')}</p>{s.cancellation_party && <p>Pembatal: {s.cancellation_party === 'student' ? 'Murid' : 'Sekolah'}</p>}{s.cancellation_note && <p>Catatan: {s.cancellation_note}</p>}</div><Badge status={s.status} /></li>)}</ol> : <div className="instructor-empty"><strong>Belum ada sesi</strong><p>Paket dapat dijadwalkan nanti melalui menu Jadwal.</p></div>}
+        <Button aria-expanded={historyOpen} aria-controls="student-history-content" onClick={() => setHistoryOpen(!historyOpen)}>{historyOpen ? 'Tutup riwayat sesi' : 'Lihat riwayat sesi'}</Button>
+        <div id="student-history-content">{historyOpen && (historyBusy ? <div className="instructor-empty" role="status">Memuat riwayat sesi…</div> : historyError ? <div className="instructor-load-error" role="alert"><strong>{historyError}</strong><Button sm onClick={() => setHistoryRevision(n => n + 1)}>Coba lagi</Button></div> : sessions.length ? <ol className="student-session-history">{sessions.map(s => <li key={s.id}><div><strong>{s.session_date} · {s.start_time.slice(0, 5)}–{s.end_time.slice(0, 5)}</strong><p>{enrollments.find(e => e.id === s.enrollment_id)?.package_name || (detailBusy || detailError ? 'Informasi paket belum dimuat' : 'Paket tidak tersedia')}</p>{s.cancellation_party && <p>Pembatal: {s.cancellation_party === 'student' ? 'Murid' : 'Sekolah'}</p>}{s.cancellation_note && <p>Catatan: {s.cancellation_note}</p>}</div><Badge status={s.status} /></li>)}</ol> : <div className="instructor-empty"><strong>Belum ada sesi</strong><p>Paket dapat dijadwalkan nanti melalui menu Jadwal.</p></div>)}</div>
         </section>
       </div>
     </Modal>}
