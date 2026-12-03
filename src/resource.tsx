@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { createDemoStore, demoSchools } from "./demoStore.mjs";
+import { activeDemoSchoolKey, createDemoStore, demoSchools, getDemoStorage } from "./demoStore.mjs";
 import { seed, isoDay } from "./seed.mjs";
 import { instructorTablePage } from "./instructorTable.mjs";
 import {
@@ -77,7 +77,10 @@ export type ResourceConfig = {
 };
 
 const uid = (prefix: string) => prefix + Math.random().toString(36).slice(2, 8);
-const demoStore = createDemoStore(localStorage);
+const demoStore = {
+  load: (schoolId: string, seedFn: typeof seed) => createDemoStore(getDemoStorage()).load(schoolId, seedFn),
+  save: (schoolId: string, data: unknown) => createDemoStore(getDemoStorage()).save(schoolId, data),
+};
 
 export const packageConfig: ResourceConfig = {
   actionKey: "package",
@@ -781,7 +784,7 @@ export function ResourceView({
 function resolveDemoSchool() {
   return (
     demoSchools.find(
-      (s) => s.id === localStorage.getItem("active-demo-school"),
+      (s) => s.id === getDemoStorage().getItem(activeDemoSchoolKey),
     ) || demoSchools[0]
   );
 }

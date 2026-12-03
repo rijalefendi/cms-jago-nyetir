@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createDemoStore } from '../src/demoStore.mjs';
+import { createDemoStore, getDemoStorage, isPublicDemoPath } from '../src/demoStore.mjs';
 import { seed, isoDay } from '../src/seed.mjs';
 
 test('school dates follow all three Indonesian time zones around midnight', () => {
@@ -53,4 +53,13 @@ test('v1 ignores removed fields without resetting other saved data', () => {
   assert.equal(data.packages[0].discount_price, undefined);
   assert.deepEqual(data.students, old.students);
   assert.deepEqual(data.sessions, old.sessions);
+});
+
+test('public /demo routes select sessionStorage while other paths keep localStorage', () => {
+  const local = { kind: 'local' }, session = { kind: 'session' };
+  assert.equal(isPublicDemoPath('/demo'), true);
+  assert.equal(isPublicDemoPath('/demo/sessions'), true);
+  assert.equal(isPublicDemoPath('/demo-other'), false);
+  assert.equal(getDemoStorage({ location: { pathname: '/demo/home' }, localStorage: local, sessionStorage: session }), session);
+  assert.equal(getDemoStorage({ location: { pathname: '/dashboard/home' }, localStorage: local, sessionStorage: session }), local);
 });

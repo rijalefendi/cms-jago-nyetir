@@ -731,3 +731,25 @@
   .support-context-grid{grid-template-columns:1fr;gap:8px}
   .support-foot a.btn,.support-foot .btn{flex:1 1 auto}
 }
+
+/* Public /demo conversion actions and login preview link. */
+a.btn{text-decoration:none}
+a.btn.btn-primary{color:#fff}
+.auth-demo-link{margin:10px 0 0;text-align:center;color:var(--text-muted);font-size:12px}
+.auth-demo-link .inline-link{text-decoration:none}
+.auth-demo-link .inline-link:hover{text-decoration:underline}
+.auth-demo-link .inline-link[aria-disabled=true]{opacity:.5;cursor:wait}
+.topbar-right{flex:none}
+.demo-auth-btn{padding-inline:13px}
+.demo-banner .btn .icon{color:currentColor}
+@media(max-width:690px){
+  .topbar:has(.demo-auth-btn){gap:10px}
+  .topbar:has(.demo-auth-btn) .topbar-school{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+  .demo-auth-btn{min-height:38px;padding:7px 10px;font-size:11px}
+  .demo-banner{flex-wrap:wrap}
+  .demo-banner p{flex:1 1 calc(100% - 36px)}
+  .demo-banner .btn{margin-left:27px}
+}
+@media(max-width:355px){
+  .topbar:has(.demo-auth-btn) .topbar-school{display:none}
+}

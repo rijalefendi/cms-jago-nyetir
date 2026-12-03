@@ -11,6 +11,7 @@ import { LoginLayout } from './LoginLayout';
 import { TimePicker } from './TimePicker';
 import { Invitations } from './Invitations';
 import { AcceptInvitation } from './AcceptInvitation';
+import { isPublicDemoPath } from './demoStore.mjs';
 
 const message = (error: unknown) => error instanceof Error ? error.message : 'Terjadi kesalahan. Silakan coba lagi.';
 const pageSlugs: Record<string, string> = { home: 'home', students: 'students', sessions: 'sessions', instructors: 'instructors', vehicles: 'vehicles', packages: 'packages', settings: 'settings', invitations: 'staff' };
@@ -55,7 +56,7 @@ export function AccessPage({ school, locked = false, kind, userEmail, api, onNav
   </DashboardShell>;
 }
 
-export function AuthApp({ preview }: { preview?: React.ReactNode }) {
+export function AuthApp({ preview, onOpenDemo }: { preview?: React.ReactNode; onOpenDemo?: () => void }) {
   const [session, setSession] = useState<Session | null>(null);
   const [restoring, setRestoring] = useState(true);
   const [error, setError] = useState('');
@@ -110,12 +111,12 @@ export function AuthApp({ preview }: { preview?: React.ReactNode }) {
   if (restoring) return <main className="auth-wrap"><p role="status">Memulihkan sesi…</p></main>;
   if (authPath === '/auth/invitation') return <AcceptInvitation session={session} invitationId={invitationId} restoreError={error} onComplete={() => { history.replaceState(null, '', '/dashboard/home'); setAuthPath('/dashboard/home'); }} />;
   if (authPath === '/forgot-password' || recovery) return <PasswordRecovery key={String(recovery)} reset={recovery} validSession={Boolean(session)} restoreError={error} onNavigate={navigateAuth} />;
-  if (!session) return <Login onForgot={() => navigateAuth('/forgot-password')} error={error} clearError={() => setError('')} retry={() => setAttempt(n => n + 1)} />;
+  if (!session) return <Login onForgot={() => navigateAuth('/forgot-password')} onOpenDemo={onOpenDemo} error={error} clearError={() => setError('')} retry={() => setAttempt(n => n + 1)} />;
   if (preview) return React.isValidElement(preview) ? React.cloneElement(preview as React.ReactElement<{ userEmail?: string }>, { userEmail: session.user.email }) : preview;
   return <SidebarStateProvider key={session.user.id}><SchoolWorkspace userId={session.user.id} userEmail={session.user.email} /></SidebarStateProvider>;
 }
 
-function Login({ error: restoreError, clearError, retry, onForgot }: { onForgot: () => void; error: string; clearError: () => void; retry: () => void }) {
+function Login({ error: restoreError, clearError, retry, onForgot, onOpenDemo }: { onForgot: () => void; onOpenDemo?: () => void; error: string; clearError: () => void; retry: () => void }) {
   const [mode, setMode] = useState<'login' | 'signup'>(() => location.pathname === '/register' ? 'signup' : 'login');
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
@@ -141,12 +142,12 @@ function Login({ error: restoreError, clearError, retry, onForgot }: { onForgot:
     setMode(next); setSent(false); setError(null); setClientFields({}); setShowPassword(false); clearError(); cooldown.reset();
   }
   useEffect(() => {
-    if (location.pathname === '/forgot-password') return;
+    if (location.pathname === '/forgot-password' || isPublicDemoPath()) return;
     const path = location.pathname === '/register' ? '/register' : '/login';
     if (location.pathname + location.search + location.hash !== path) history.replaceState(null, '', path);
     const pop = () => {
       const next = location.pathname === '/register' ? 'signup' : 'login';
-      if (location.pathname === '/forgot-password') return;
+      if (location.pathname === '/forgot-password' || isPublicDemoPath()) return;
       if (location.pathname !== '/register' && location.pathname !== '/login') history.replaceState(null, '', '/login');
       changeMode(next);
     };
@@ -232,6 +233,7 @@ function Login({ error: restoreError, clearError, retry, onForgot }: { onForgot:
       <button type="submit" className="btn btn-primary" disabled={busy || cooldown.active}>{busy ? 'Memproses…' : mode === 'login' ? 'Masuk' : 'Daftar akun'}</button>
     </form>}
     <p className="auth-switch">{!sent && (mode === 'login' ? 'Belum punya akun? ' : 'Sudah punya akun? ')}<button className="inline-link" disabled={busy} data-auth-mode={mode === 'login' ? 'signup' : 'login'} onClick={() => { const next = mode === 'login' && !sent ? 'signup' : 'login'; history.pushState(null, '', next === 'signup' ? '/register' : '/login'); changeMode(next); }}>{mode === 'login' && !sent ? 'Daftar gratis' : sent ? 'Kembali ke Masuk' : 'Masuk'}</button></p>
+    {!sent && <p className="auth-demo-link">Ingin lihat tampilannya dulu? <a href="/demo" className="inline-link" data-action="open-demo" aria-disabled={busy} onClick={e => { if (busy) { e.preventDefault(); return; } if (onOpenDemo && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) { e.preventDefault(); onOpenDemo(); } }}>Coba simulasi demo</a></p>}
   </section></LoginLayout>;
 }
 

@@ -865,4 +865,52 @@ for (const [initial, query] of [[null, invitationId], [session(), 'invalid']]) {
   assert.equal(invalidInvite.document.querySelector('form'), null);
   invalidInvite.close();
 }
+
+// Public /demo works in production without auth or server calls, omits Laporan,
+// keeps edits in sessionStorage only, and links cleanly to /register.
+const loginToDemo = fixture({ production: true, url: 'http://localhost/login' });
+await waitFor(() => loginToDemo.document.querySelector('[data-action="open-demo"]'));
+loginToDemo.document.querySelector('[data-action="open-demo"]').click();
+await waitFor(() => loginToDemo.document.querySelector('[data-react-page="OverviewPage"]'));
+assert.equal(loginToDemo.dom.window.location.pathname, '/demo/home');
+assert.equal(loginToDemo.calls.length, 0);
+assert.equal(loginToDemo.document.querySelector('[data-page="laporan"]'), null, 'Laporan stays hidden on public /demo');
+assert.ok(loginToDemo.document.querySelector('[data-action="reset-demo"]'));
+loginToDemo.document.querySelector('[data-page="instruktur"]').click();
+await waitFor(() => loginToDemo.document.querySelector('[data-action="add-instructor"]'));
+assert.equal(loginToDemo.dom.window.location.pathname, '/demo/instructors');
+loginToDemo.document.querySelector('[data-action="add-instructor"]').click();
+await waitFor(() => loginToDemo.document.querySelector('[data-form="save-instructor"]'));
+const demoName = loginToDemo.document.querySelector('[data-form="save-instructor"] [name="name"]');
+Object.getOwnPropertyDescriptor(loginToDemo.dom.window.HTMLInputElement.prototype, 'value').set.call(demoName, 'Instruktur Simulasi');
+demoName.dispatchEvent(new loginToDemo.dom.window.Event('input', { bubbles: true }));
+loginToDemo.document.querySelector('[data-form="save-instructor"]').dispatchEvent(new loginToDemo.dom.window.Event('submit', { bubbles: true, cancelable: true }));
+await waitFor(() => /Instruktur Simulasi/.test(loginToDemo.document.getElementById('main').textContent));
+assert.ok(loginToDemo.dom.window.sessionStorage.getItem('driving-school-demo-v2:radja'), 'public demo persists to sessionStorage');
+assert.equal(loginToDemo.dom.window.localStorage.getItem('driving-school-demo-v2:radja'), null, 'public demo never writes localStorage');
+loginToDemo.document.querySelector('[data-action="reset-demo"]').click();
+await waitFor(() => loginToDemo.document.querySelector('[data-action="do-reset"]'));
+loginToDemo.document.querySelector('[data-action="do-reset"]').click();
+await waitFor(() => !/Instruktur Simulasi/.test(loginToDemo.document.getElementById('main').textContent));
+loginToDemo.document.querySelector('[data-action="demo-register"]').click();
+await waitFor(() => loginToDemo.document.querySelector('h1')?.textContent === 'Daftar akun');
+assert.equal(loginToDemo.dom.window.location.pathname, '/register');
+loginToDemo.close();
+
+const demoLegacy = fixture({ production: true, url: 'http://localhost/demo/jadwal' });
+await waitFor(() => demoLegacy.document.querySelector('[data-react-page="SchedulePage"]'));
+assert.equal(demoLegacy.dom.window.location.pathname, '/demo/sessions');
+assert.equal(demoLegacy.calls.length, 0);
+demoLegacy.close();
+
+const demoReportsBlocked = fixture({ production: true, url: 'http://localhost/demo/laporan' });
+await waitFor(() => demoReportsBlocked.document.querySelector('[data-react-page="OverviewPage"]'));
+assert.equal(demoReportsBlocked.dom.window.location.pathname, '/demo/home');
+demoReportsBlocked.close();
+
+const unauthDashboard = fixture({ production: true, url: 'http://localhost/dashboard/home' });
+await waitFor(() => unauthDashboard.document.querySelector('h1')?.textContent === 'Masuk');
+assert.equal(unauthDashboard.document.querySelector('[data-react-page]'), null);
+unauthDashboard.close();
+
 console.log('Auth UI passed');

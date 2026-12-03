@@ -16,27 +16,27 @@ A calm, compact operations workspace for driving-school staff. The design should
 
 Keep the density of the existing dashboard. Its sidebar stays visible on desktop, the topbar gives location and account context, and the main area puts the next task ahead of secondary information. Avoid decorative gradients, large hero imagery, bright full-color navigation, or motion that slows routine work. Demo content is visibly identified as simulated.
 
-The visual identity is shared by every school. A school can provide its own name and logo; the palette, typography, geometry, and spacing remain fixed. The provided `radjamengemudi` logo is a school/demo reference asset, not the AturSetir platform identity or a template for inventing other school logos. Public authentication screens use the **AturSetir** wordmark with the platform steering-wheel icon, without a school's identity.
+The visual identity is shared by every school. A school can provide its own name and logo; the palette, typography, geometry, and spacing remain fixed. The provided `lancarjaya` logo is a school/demo reference asset, not the AturSetir platform identity or a template for inventing other school logos. Public authentication screens use the **AturSetir** wordmark with the platform steering-wheel icon, without a school's identity.
 
 ## 2. Color Palette & Roles
 
-| Descriptive role | Exact color | Use |
-|---|---|---|
-| Brand yellow | `#FFD21A` | Small identity accents and the current-day marker, with dark text or icons. |
-| Soft selection yellow | `#FFF3BE` | Selected navigation, soft action emphasis, and brand chips. |
-| Action charcoal | `#212121` | Primary buttons, important text, active markers, chart bars, and focus rings. |
-| Charcoal hover | `#363636` | Primary button hover. |
-| Muted graphite | `#626464` | Secondary labels and supporting text. |
-| Clean white | `#FFFFFF` | Panels, sidebar, controls, and dialog surfaces. |
-| Warm canvas | `#F7F6F3` | Workspace behind the white panels. |
-| Warm guidance surface | `#FFF9EA` | Contextual notices and sidebar guidance. |
-| Quiet divider | `#E7E2D8` | Panel outlines and structural separators. |
-| Clear control border | `#8B867D` | Input and control edges that must remain visible. |
-| Error red | `#B42318` | Form errors, conflicts, and destructive actions only. |
-| Error wash | `#FEF3F2` | Error and destructive-action backgrounds. |
-| Success green | `#177245` | Confirmed or completed states. |
-| Warning amber | `#946200` | Pending attention and schedule warnings. |
-| Information blue | `#2563A6` | Informational states and help. |
+| Descriptive role      | Exact color | Use                                                                           |
+| --------------------- | ----------- | ----------------------------------------------------------------------------- |
+| Brand yellow          | `#FFD21A`   | Small identity accents and the current-day marker, with dark text or icons.   |
+| Soft selection yellow | `#FFF3BE`   | Selected navigation, soft action emphasis, and brand chips.                   |
+| Action charcoal       | `#212121`   | Primary buttons, important text, active markers, chart bars, and focus rings. |
+| Charcoal hover        | `#363636`   | Primary button hover.                                                         |
+| Muted graphite        | `#626464`   | Secondary labels and supporting text.                                         |
+| Clean white           | `#FFFFFF`   | Panels, sidebar, controls, and dialog surfaces.                               |
+| Warm canvas           | `#F7F6F3`   | Workspace behind the white panels.                                            |
+| Warm guidance surface | `#FFF9EA`   | Contextual notices and sidebar guidance.                                      |
+| Quiet divider         | `#E7E2D8`   | Panel outlines and structural separators.                                     |
+| Clear control border  | `#8B867D`   | Input and control edges that must remain visible.                             |
+| Error red             | `#B42318`   | Form errors, conflicts, and destructive actions only.                         |
+| Error wash            | `#FEF3F2`   | Error and destructive-action backgrounds.                                     |
+| Success green         | `#177245`   | Confirmed or completed states.                                                |
+| Warning amber         | `#946200`   | Pending attention and schedule warnings.                                      |
+| Information blue      | `#2563A6`   | Informational states and help.                                                |
 
 Use charcoal for normal primary actions. Yellow signals brand or selection, not a warning. Red never marks ordinary navigation or a normal call to action. Status always has a written label as well as color. Existing soft status backgrounds are `#E5F3E9` for success, `#FFF3BE` for warning, `#EAF1FA` for information, `#FEF3F2` for danger, and `#F0F0EE` for neutral.
 
@@ -115,7 +115,7 @@ The design system ships as two layers. **`src/ui.tsx` is the component library**
 
 The v1 areas are Ringkasan, Jadwal, Murid, Instruktur, Mobil, Paket, Laporan, and Pengaturan. Preserve their operational hierarchy and Indonesian labels when extending the UI. The live school-profile page is named **Pengaturan Sekolah**; the planned owner-only **Staf** menu belongs under PENGELOLAAN. Demo figures, package names, business hours, and schedule records are examples and must remain labeled as such.
 
-The app has separate local-demo and in-progress live paths. Demo school switching separates local sample records but does not authenticate or authorize a user. The live foundation uses Supabase Auth, a Go API that checks membership on each school request, and school-scoped PostgreSQL records; this is not a production-readiness claim. In v1, one account has at most one school membership, including staff. Do not offer a live school switcher. Scheduling and operating hours use the school timezone: WIB, WITA or WIT. Server-side scheduling must reject overlapping use of a student, instructor, or car before a session is confirmed.
+The app has separate local-demo and in-progress live paths. Demo school switching separates local sample records but does not authenticate or authorize a user. Public visitors can explore the interactive owner simulation directly at `/demo` (`/demo/home`, `/demo/sessions`, `/demo/students`, `/demo/instructors`, `/demo/vehicles`, `/demo/packages`, `/demo/settings` — omitting `Laporan`, which is not in live v1). Public `/demo` renders the live operational components against a browser-only data adapter, including the follow-up home panels, agenda/date filters, student package purchases, quota, and automatic session duration. School identity and scheduling use the saved profile and operating hours. Public `/demo` stores edits only in per-tab `sessionStorage`, separately from the older local preview, exposes `Atur ulang demo` in the simulation banner, and shows `Masuk` + `Daftar gratis` actions in the topbar. The banner identifies this as an owner demo and explicitly excludes Staf and invitations; no staff role switcher or real invitation delivery is simulated. Reset restores the active demo school and refreshes the current page. The live foundation uses Supabase Auth, a Go API that checks membership on each school request, and school-scoped PostgreSQL records; this is not a production-readiness claim. In v1, one account has at most one school membership, including staff. Do not offer a live school switcher. Scheduling and operating hours use the school timezone: WIB, WITA or WIT. Server-side scheduling must reject overlapping use of a student, instructor, or car before a session is confirmed.
 
 Public booking, payments, SIM processing, and automatic WhatsApp ingestion are outside the current dashboard. A manually recorded inquiry is not a confirmed booking. Design new states around that distinction rather than presenting unverified availability or metrics as real.
 
@@ -130,7 +130,7 @@ Public booking, payments, SIM processing, and automatic WhatsApp ingestion are o
 - Use Indonesian headings and actions: **Masuk**, **Daftar akun**, **Verifikasi email**, **Lupa kata sandi**, and **Atur ulang kata sandi**. The login screen is shared by owners and staff; school identity appears only after access context is known.
 - Reuse the existing labelled fields, buttons, panels, focus treatment, and inline errors. Provide a visible primary action, loading/success/error text, and prevent duplicate submissions. Keep forms usable on mobile and by keyboard; do not rely on placeholders, color, or hover alone.
 - Login/signup validation stays quiet on first input and empty blur. Validate nonempty fields on blur without moving focus; keep existing field errors until corrected, clearing them as soon as input becomes valid. On submit (including Enter), validate every field and focus the first invalid input. Server errors appear only after submission; switching auth modes clears errors.
-- Show validation and field-specific server errors only beside their fields, without a duplicate summary below the title. Put general service/session errors near submit. Always show an accessible password-visibility button in login/signup. Signup has a live “Minimal 8 karakter” checkmark: gray initially, red when invalid after validation, green when met (not a guarantee that all server password policies are satisfied). Below login submit, use “Belum punya akun? Daftar gratis”.
+- Show validation and field-specific server errors only beside their fields, without a duplicate summary below the title. Put general service/session errors near submit. Always show an accessible password-visibility button in login/signup. Signup has a live “Minimal 8 karakter” checkmark: gray initially, red when invalid after validation, green when met (not a guarantee that all server password policies are satisfied). Below login submit, use “Belum punya akun? Daftar gratis”, followed by a secondary link to `/demo` (“Ingin lihat tampilannya dulu? Coba simulasi demo”).
 - When `VITE_TURNSTILE_SITE_KEY` is configured, render the Cloudflare Turnstile widget (own Cloudflare styling, centered) above the submit button on login, signup and the forgot-password email-request form; a missing token shows a general error near submit, and every failed attempt remounts the widget for a fresh single-use token. After a 429/rate-limit response, disable submit and show a visible “Coba lagi dalam N detik” countdown near submit (server-side Supabase limits remain the only enforcement); switching auth modes clears the cooldown.
 
 Live operations use the same sidebar, topbar, typography, spacing, icon sprite, and responsive dashboard styles as the local preview. Beranda shows two API-backed session metrics, today's agenda with its session count, and overdue sessions from the previous 30 days through today, with loading, empty and retry states. Session rows in both Beranda panels act as full-row interactive links (with a right chevron cue) that open Jadwal filtered to the clicked session's date, replacing repeated per-panel and per-row "Lihat jadwal" buttons while keeping "Buka jadwal" in the page header. Its two work panels stack on mobile; never substitute simulated figures for live data. The live shell shows the server-provided school identity and logout; it never shows the local demo school selector. Paket uses the shared resource list and modal form. Jadwal uses an agenda grouped under per-date dividers, with a single top filter toolbar above the list containing a date filter popover (defaulting to Minggu ini, with a monthly calendar grid for single-date selection plus Hari ini, Minggu ini, 1 bulan terakhir, and Custom range capped at 31 days per the sessions contract) and a status filter beside it, along with the same live scheduling form described in the Murid section.
@@ -146,14 +146,14 @@ Owners register themselves at `/register` with email and password. Staff access 
 - Call `GET /api/schools` when the authenticated user is first established or changes, after school creation/update, or when access context must be reloaded; not on every page change or token-refresh event.
 - Development-only `VITE_AUTH_DASHBOARD_PREVIEW=true` may show the existing labeled local demo after a Supabase session is established, without calling the Go API or inferring live membership/setup status. Production ignores this flag; live errors never automatically fall back to demo.
 
-| Bootstrap result | Live destination |
-| --- | --- |
-| No session | Masuk |
+| Bootstrap result                            | Live destination                                        |
+| ------------------------------------------- | ------------------------------------------------------- |
+| No session                                  | Masuk                                                   |
 | Restoring session or loading school context | Loading; no operational content or login redirect flash |
-| HTTP 200 with `[]` | Pengaturan Sekolah in create mode |
-| School with `setup_complete: false` | Pengaturan Sekolah in completion mode |
-| School with `setup_complete: true` | Dashboard, or the authorized requested page |
-| Failed request | Error with Coba lagi; never treat failure as no school |
+| HTTP 200 with `[]`                          | Pengaturan Sekolah in create mode                       |
+| School with `setup_complete: false`         | Pengaturan Sekolah in completion mode                   |
+| School with `setup_complete: true`          | Dashboard, or the authorized requested page             |
+| Failed request                              | Error with Coba lagi; never treat failure as no school  |
 
 Logout/session end clears business data and school context. Cancel or ignore stale requests so responses from a previous account cannot populate a new account's state. A browser session is not server authorization.
 
@@ -169,14 +169,14 @@ Follow the handoff's payload and response shapes: POST/PUT send nested `weekday`
 
 **Access rules.** The database computes `setup_complete`; the frontend must not infer it from filled inputs, a successful save, or cached local flags.
 
-| Access context | Available UI |
-| --- | --- |
-| Authenticated, no school | Complete-profile create form; operational navigation locked |
-| Incomplete school, owner | Editable Pengaturan Sekolah; all other menus locked, including Staf |
+| Access context           | Available UI                                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Authenticated, no school | Complete-profile create form; operational navigation locked                                                      |
+| Incomplete school, owner | Editable Pengaturan Sekolah; all other menus locked, including Staf                                              |
 | Incomplete school, staff | **Owner perlu melengkapi data sekolah**; operational navigation locked, Pengaturan Sekolah and Staf inaccessible |
-| Complete school, owner | Operational menus, editable Pengaturan Sekolah, and Staf once its backend contract exists |
-| Complete school, staff | Operational menus; Pengaturan Sekolah and Staf inaccessible |
-| Role unavailable | Do not assume owner or enable owner-only actions; show that access context could not be loaded, with Coba lagi |
+| Complete school, owner   | Operational menus, editable Pengaturan Sekolah, and Staf once its backend contract exists                        |
+| Complete school, staff   | Operational menus; Pengaturan Sekolah and Staf inaccessible                                                      |
+| Role unavailable         | Do not assume owner or enable owner-only actions; show that access context could not be loaded, with Coba lagi   |
 
 - While setup is incomplete, keep other navigation entries visible but non-activatable, with a visible explanation. Keep Pengaturan Sekolah available to the owner and Keluar available to everyone. Apply the same gate to mobile navigation; the locked menu list must not bypass role restrictions.
 - Expose locked state and its reason to keyboard and assistive-technology users; do not rely on a hover tooltip. Guard routes and data loading as well as clicks: deep links and Back/Forward cannot render operational pages or fetch their data while setup is incomplete.
@@ -236,6 +236,6 @@ Student detail leads with completed and remaining sessions, followed by the sche
 
 Selecting a catalog package only previews its price, transmission, session count and duration. An explicit Tambahkan paket submission creates the enrollment and prevents duplicate submissions while saving. Success offers Buat jadwal with the student/enrollment preselected, or Nanti saja without creating any session. The live scheduling form uses one searchable relation field per row in a symmetric 4x2 grid: row 1 Murid + Paket murid (transmission and duration shown as the package hint), row 2 Tanggal sesi + Status sesi, row 3 Jam mulai + Jam selesai (read-only, follows the enrollment duration), row 4 Instruktur + Mobil. Every relation field (Murid, Paket murid, Instruktur, Mobil, and the package pickers in Murid) is a searchable combobox that stays typeable when enabled. While editing an existing session, both Murid and Paket murid render disabled with hidden `student_id` and `enrollment_id` inputs so the grid never shifts and the session stays bound to its original student and package. Before a student is selected, disable the package field. Disable instructor and vehicle fields until the selected enrollment is loaded, with visible prerequisite hints. Keep date, status, and start time available. Show explicit messages when no compatible resources exist and clear incompatible resource selections when changing packages. Show remaining quota; disable exhausted/unknown-quota packages for new sessions, retaining the existing enrollment when editing. Reload the selected student's enrollments after session writes. Student lookups use pagination rather than the capped array response. Before submit, the form re-checks past-midnight end times, school operating hours per weekday/weekend group, student/instructor/vehicle conflicts against the loaded range, and status context: new sessions cannot start as Dibatalkan/Tidak hadir and future sessions cannot become Selesai/Tidak hadir; inactive but recorded instructors/vehicles remain selectable with a `(Nonaktif)` label instead of silently clearing the field.
 
-Murid uses the shared resource table, search, icon actions and 10-row pagination footer. Demo preserves package, progress, status and next-session columns with client-side name sorting and name/package search. Narrow screens present each shared table row as a compact record. Live uses GET students with search/page/page_size and the returned total; only name/phone are list columns because progress is not supplied by the server. Do not estimate it from a partial calendar. Detail opens enrollment snapshots and package purchase; create/edit use FormModal. After creating a live student, offer Tambah paket to open that student's detail or Nanti saja to return to the list. If the created ID is missing, explain how to open the student from the list instead of guessing. Demo retains its existing add/detail/scheduling dialogs. Reusable components and the legacy renderer remain available.
+Murid uses the shared resource table, search, icon actions and 10-row pagination footer. The older local preview preserves package, progress, status and next-session columns with client-side name sorting and name/package search. Narrow screens present each shared table row as a compact record. Live and public `/demo` share the name/phone list, detail, package purchase, and scheduling components. Live uses GET students with search/page/page_size and the returned total; do not estimate progress from a partial calendar. Detail opens enrollment snapshots and package purchase; create/edit use FormModal. After creating a student, offer Tambah paket to open that student's detail or Nanti saja to return to the list. If the created ID is missing, explain how to open the student from the list instead of guessing. The older local preview retains its existing add/detail/scheduling dialogs. Reusable components and the legacy renderer remain available.
 
 Live student name sorting covers all matching pages. Until the API supports descending order, fetch all matching pages for descending sorting; ascending retains server pagination. Live student rows provide separate detail and edit actions; student detail focuses on packages and history, with the dialog close control dismissing it.

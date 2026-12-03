@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { IconSprite } from "./IconSprite";
 import type { Api, School } from "./auth";
 import { Icon } from "./ui";
@@ -24,10 +30,18 @@ const groups = [
   },
 ];
 
-const SidebarState = createContext<[boolean, React.Dispatch<React.SetStateAction<boolean>>] | null>(null);
-export function SidebarStateProvider({ children }: { children: React.ReactNode }) {
+const SidebarState = createContext<
+  [boolean, React.Dispatch<React.SetStateAction<boolean>>] | null
+>(null);
+export function SidebarStateProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const state = useState(false);
-  return <SidebarState.Provider value={state}>{children}</SidebarState.Provider>;
+  return (
+    <SidebarState.Provider value={state}>{children}</SidebarState.Provider>
+  );
 }
 
 export function DashboardShell({
@@ -43,7 +57,15 @@ export function DashboardShell({
   children,
 }: {
   school: School | null;
-  demo?: { id: string; schools: readonly { id: string; name: string }[]; onChange: (id: string) => void };
+  demo?: {
+    id: string;
+    schools: readonly { id: string; name: string }[];
+    onChange: (id: string) => void;
+    hideReports?: boolean;
+    liveLayout?: boolean;
+    actions?: React.ReactNode;
+    notice?: React.ReactNode;
+  };
   page: string;
   userEmail?: string;
   api?: Api;
@@ -53,19 +75,30 @@ export function DashboardShell({
   onLogout?: () => void;
   children: React.ReactNode;
 }) {
-  const roleLabel = demo ? undefined : school?.role === "owner" ? "Owner" : school?.role === "staff" ? "Staff" : undefined;
+  const roleLabel = demo
+    ? undefined
+    : school?.role === "owner"
+      ? "Owner"
+      : school?.role === "staff"
+        ? "Staff"
+        : undefined;
   const accountInitial = userEmail?.slice(0, 1).toUpperCase();
   const [open, setOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const localSidebarState = useState(false);
-  const [collapsed, setCollapsed] = useContext(SidebarState) ?? localSidebarState;
+  const [collapsed, setCollapsed] =
+    useContext(SidebarState) ?? localSidebarState;
   const toggle = useRef<HTMLButtonElement>(null);
   const title =
-    page === "reports" ? "Laporan" : demo && page === "home" ? "Ringkasan" : page === "settings"
-      ? "Pengaturan Sekolah"
-      : groups
-          .flatMap((group) => group.items)
-          .find((item) => item[0] === page)?.[1] || "Memuat sekolah";
+    page === "reports"
+      ? "Laporan"
+      : demo && !demo.liveLayout && page === "home"
+        ? "Ringkasan"
+        : page === "settings"
+          ? "Pengaturan Sekolah"
+          : groups
+              .flatMap((group) => group.items)
+              .find((item) => item[0] === page)?.[1] || "Memuat sekolah";
   function close() {
     setOpen(false);
     toggle.current?.focus();
@@ -85,17 +118,27 @@ export function DashboardShell({
         "#sidebar button:not(:disabled), #sidebar select:not(:disabled), #sidebar a[href]",
       ),
     );
-    const visible = links.filter(element => element.getClientRects().length > 0);
+    const visible = links.filter(
+      (element) => element.getClientRects().length > 0,
+    );
     visible[0]?.focus();
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
       if (event.key === "Tab" && visible.length) {
         const first = visible[0],
           last = visible[visible.length - 1];
-        if (event.shiftKey && (document.activeElement === first || !visible.includes(document.activeElement as HTMLElement))) {
+        if (
+          event.shiftKey &&
+          (document.activeElement === first ||
+            !visible.includes(document.activeElement as HTMLElement))
+        ) {
           event.preventDefault();
           last.focus();
-        } else if (!event.shiftKey && (document.activeElement === last || !visible.includes(document.activeElement as HTMLElement))) {
+        } else if (
+          !event.shiftKey &&
+          (document.activeElement === last ||
+            !visible.includes(document.activeElement as HTMLElement))
+        ) {
           event.preventDefault();
           first.focus();
         }
@@ -112,7 +155,22 @@ export function DashboardShell({
       aria-label={label}
       title={label}
       data-live-page={demo ? undefined : key}
-      data-page={demo ? ({home:"dashboard",sessions:"jadwal",students:"murid",instructors:"instruktur",vehicles:"mobil",packages:"paket",reports:"laporan",settings:"pengaturan"} as Record<string,string>)[key] : undefined}
+      data-page={
+        demo
+          ? (
+              {
+                home: "dashboard",
+                sessions: "jadwal",
+                students: "murid",
+                instructors: "instruktur",
+                vehicles: "mobil",
+                packages: "paket",
+                reports: "laporan",
+                settings: "pengaturan",
+              } as Record<string, string>
+            )[key]
+          : undefined
+      }
       aria-current={page === key ? "page" : undefined}
       disabled={locked && key !== "settings"}
       aria-describedby={
@@ -138,17 +196,30 @@ export function DashboardShell({
           aria-label="Navigasi dashboard"
         >
           <div className="brand">
-            <div id="brandWord" className="brand-word platform-wordmark"><BrandIcon /><span>AturSetir</span></div>
+            <div id="brandWord" className="brand-word platform-wordmark">
+              <BrandIcon />
+              <span>AturSetir</span>
+            </div>
           </div>
           <div className="sidebar-school">
-            <span className="sidebar-school-name">{school && (demo || school.role !== "owner" || school.setup_complete) ? school.name : "Sekolah Anda"}</span>
-            <button type="button" className="sidebar-toggle" aria-label={collapsed ? "Perluas navigasi" : "Perkecil navigasi"} title={collapsed ? "Perluas navigasi" : "Perkecil navigasi"} aria-controls="sidebar" aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
+            <span className="sidebar-school-name">
+              {school &&
+              (demo || school.role !== "owner" || school.setup_complete)
+                ? school.name
+                : "Sekolah Anda"}
+            </span>
+            <button
+              type="button"
+              className="sidebar-toggle"
+              aria-label={collapsed ? "Perluas navigasi" : "Perkecil navigasi"}
+              title={collapsed ? "Perluas navigasi" : "Perkecil navigasi"}
+              aria-controls="sidebar"
+              aria-expanded={!collapsed}
+              onClick={() => setCollapsed(!collapsed)}
+            >
               <Icon name={collapsed ? "chevron-right" : "chevron-left"} />
             </button>
           </div>
-          {demo && <section className="school-context" aria-label="Konteks sekolah">
-            <label className="school-picker"><span>Sekolah demo</span><select id="schoolPicker" value={demo.id} onChange={e => demo.onChange(e.target.value)}>{demo.schools.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
-          </section>}
           <nav aria-label="Menu utama">
             <div className="live-nav">
               {groups.map((group) => (
@@ -160,12 +231,19 @@ export function DashboardShell({
                 </div>
               ))}
             </div>
-            {(demo || !school || school.role === "owner") && <div className="nav-group">
-              <div className="nav-title">LAINNYA</div>
-              {demo && link("reports", "Laporan", "chart")}
-              {!demo && school?.role === "owner" && school.setup_complete && link("invitations", "Staf", "users")}
-              {link("settings", "Pengaturan", "settings")}
-            </div>}
+            {(demo || !school || school.role === "owner") && (
+              <div className="nav-group">
+                <div className="nav-title">LAINNYA</div>
+                {demo &&
+                  !demo.hideReports &&
+                  link("reports", "Laporan", "chart")}
+                {!demo &&
+                  school?.role === "owner" &&
+                  school.setup_complete &&
+                  link("invitations", "Staf", "users")}
+                {link("settings", "Pengaturan", "settings")}
+              </div>
+            )}
           </nav>
           <div className="sidebar-utility">
             <div className="sidebar-utility-group">
@@ -184,13 +262,19 @@ export function DashboardShell({
                 <span>Bantuan & Masukan</span>
               </button>
             </div>
-            {userEmail && <div className="sidebar-account">
-              {accountInitial && <span className="avatar neutral" aria-hidden="true">{accountInitial}</span>}
-              <span className="sidebar-account-info">
-                <span className="sidebar-account-email">{userEmail}</span>
-                {roleLabel && <small>{roleLabel}</small>}
-              </span>
-            </div>}
+            {userEmail && (
+              <div className="sidebar-account">
+                {accountInitial && (
+                  <span className="avatar neutral" aria-hidden="true">
+                    {accountInitial}
+                  </span>
+                )}
+                <span className="sidebar-account-info">
+                  <span className="sidebar-account-email">{userEmail}</span>
+                  {roleLabel && <small>{roleLabel}</small>}
+                </span>
+              </div>
+            )}
           </div>
         </aside>
         <div className="app-body">
@@ -207,21 +291,30 @@ export function DashboardShell({
               >
                 <Icon name="menu" extra="lg" />
               </button>
-              <span className="topbar-school">{school && (demo || school.role !== "owner" || school.setup_complete) ? school.name : "Sekolah Anda"}</span>
+              <span className="topbar-school">
+                {school &&
+                (demo || school.role !== "owner" || school.setup_complete)
+                  ? school.name
+                  : "Sekolah Anda"}
+              </span>
             </div>
             <div className="topbar-right">
-              {(!demo || onLogout) && <button
-                type="button"
-                className="btn btn-quiet"
-                disabled={loggingOut}
-                onClick={onLogout}
-              >
-                <Icon name="logout" extra="sm" />
-                {loggingOut ? "Memproses..." : "Keluar"}
-              </button>}
+              {demo?.actions}
+              {(!demo || onLogout) && (
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  disabled={loggingOut}
+                  onClick={onLogout}
+                >
+                  <Icon name="logout" extra="sm" />
+                  {loggingOut ? "Memproses..." : "Keluar"}
+                </button>
+              )}
             </div>
           </header>
           <main id="main" className="workspace" tabIndex={-1}>
+            {demo?.notice}
             {children}
           </main>
         </div>
@@ -229,7 +322,8 @@ export function DashboardShell({
           {link("home", "Beranda", "layout", true)}
           {link("sessions", "Jadwal", "calendar", true)}
           {link("students", "Murid", "student", true)}
-          {(demo || !school || school.role === "owner") && link("settings", "Pengaturan", "settings", true)}
+          {(demo || !school || school.role === "owner") &&
+            link("settings", "Pengaturan", "settings", true)}
         </nav>
       </div>
       {supportOpen && (

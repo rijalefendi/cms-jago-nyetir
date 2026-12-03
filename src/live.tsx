@@ -91,8 +91,9 @@ function Home({ school, api, onSchedule, onNavigate, progress, markProgress }: {
   return <><HomeHeading busy={busy} onReload={() => setRevision(n => n + 1)} onSchedule={() => onSchedule()} />{busy ? <HomeMetricsSkeleton /> : error || !data ? <div role="alert" className="instructor-load-error">Gagal memuat beranda. <Button onClick={() => setRevision(n => n + 1)}>Coba lagi</Button></div> : <><div className="layout-two home-work"><section className="panel home-agenda"><div className="panel-head"><div><h2 className="panel-title">Agenda hari ini</h2><p className="panel-sub">{formatDay(data.date)} · {data.today_count} sesi</p></div></div><div className="metrics home-metrics"><Metric label="Menunggu konfirmasi" value={data.pending_count} foot="Jadwal hari ini" icon="clock" tone="yellow" /><Metric label="Sesi lewat" value={data.overdue_count} foot="Belum diperbarui · 30 hari terakhir" icon="alert" tone={data.overdue_count ? 'hot' : ''} /></div>{list(data.today_sessions, 'Belum ada sesi hari ini.', true)}</section><section className="panel"><div className="panel-head"><div><h2 className="panel-title">Perlu ditindaklanjuti</h2><p className="panel-sub">Sesi lewat belum diperbarui · 30 hari terakhir ({moveDay(data.date, -30)}–{data.date})</p></div></div>{list(data.overdue_sessions, 'Tidak ada sesi lewat yang perlu diperbarui.')}</section></div><OnboardingGuide progress={progress} onNavigate={page => page === 'sessions' ? onSchedule() : onNavigate(page)} /></>}</>;
 }
 
-export function LiveApp({ school: profile, api, initialPage, userEmail, onNavigate, loggingOut, onLogout, progress, markProgress }: {
-  school: School; api: Api; initialPage: string; userEmail?: string; onNavigate: (page: string) => void; loggingOut: boolean; onLogout: () => void;
+export function LiveApp({ school: profile, api, initialPage, userEmail, onNavigate, loggingOut, onLogout, progress, markProgress, demo }: {
+  school: School; api: Api; initialPage: string; userEmail?: string; onNavigate: (page: string) => void; loggingOut: boolean; onLogout?: () => void;
+  demo?: React.ComponentProps<typeof DashboardShell>['demo'];
   progress: OnboardingProgress; markProgress: (patch: Partial<OnboardingProgress>) => void;
 }) {
   const school = profile.id;
@@ -469,7 +470,7 @@ export function LiveApp({ school: profile, api, initialPage, userEmail, onNaviga
       : <>{jump('instructors', 'Buka menu Instruktur')}{jump('students', 'Buka menu Murid')}</>;
     return <section className="notice onboarding-chain" aria-label="Langkah persiapan berikutnya"><strong>Mobil aktif sudah tercatat.</strong><p>Tambahkan mobil lain jika perlu, atau lanjut ke langkah berikutnya agar jadwal siap dibuat.</p><div className="student-detail-actions">{actions}</div></section>;
   };
-  return <DashboardShell school={profile} page={page} userEmail={userEmail} api={api} loggingOut={loggingOut} onLogout={onLogout} onNavigate={jumpToPage}>{error && !editorOpen && <p role="alert" className="notice">{error}<button className="btn btn-quiet" onClick={refresh}>Coba lagi</button></p>}
+  return <DashboardShell school={profile} page={page} userEmail={userEmail} api={demo ? undefined : api} demo={demo} loggingOut={loggingOut} onLogout={onLogout} onNavigate={jumpToPage}>{error && !editorOpen && <p role="alert" className="notice">{error}<button className="btn btn-quiet" onClick={refresh}>Coba lagi</button></p>}
       {page === 'home' ? <Home school={school} api={api} progress={progress} markProgress={markProgress} onNavigate={jumpToPage} onSchedule={date => {
         if (date) {
           setRange({ from: date, to: date });

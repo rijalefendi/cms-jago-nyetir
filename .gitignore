@@ -19,3 +19,4 @@ video/**/preview-render.mp4
 video/**/check.json
 video/**/check-progress.log
 video/**/run-hf.ps1
+.codex-attachments/

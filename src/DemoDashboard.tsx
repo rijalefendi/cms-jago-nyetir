@@ -4,22 +4,22 @@ import { DemoSchoolProfile } from './DemoSchoolProfile';
 import { StudentsPage } from './StudentsPage';
 import { DemoResourcePage } from './resource';
 import { Badge, Button, ConfirmDialog, DemoNotice, EmptyState, Field, Icon, Metric, Modal, PageHeading, showToast, type FieldDef } from './ui';
-import { createDemoStore, demoSchools } from './demoStore.mjs';
+import { activeDemoSchoolKey, createDemoStore, demoSchools } from './demoStore.mjs';
 import { seed } from './seed.mjs';
 import { supabase } from './auth';
 
 type Session = ReturnType<typeof seed>['sessions'][number] & { cancellation_party?: string | null; cancellation_note?: string | null };
 const routes: Record<string, string> = { home: 'home', sessions: 'sessions', students: 'students', instructors: 'instructors', vehicles: 'vehicles', packages: 'packages', reports: 'reports', settings: 'settings' };
-const pageFromUrl = () => Object.keys(routes).find(key => routes[key] === location.pathname.split('/').pop()) || 'home';
 const moveDay = (day: string, delta: number) => { const d = new Date(`${day}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + delta); return d.toISOString().slice(0, 10); };
 const monday = (day: string) => moveDay(day, -((new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7));
 const formatDate = (day: string, options: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) => new Intl.DateTimeFormat('id-ID', { timeZone: 'UTC', ...options }).format(new Date(`${day}T12:00:00Z`));
 const ordered = (items: Session[]) => [...items].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
 const tone = (s: Session) => s.status === 'Terkonfirmasi' ? 'confirmed' : s.status === 'Selesai' ? 'complete' : s.status === 'Menunggu konfirmasi' ? 'pending' : 'canceled';
-
 export function DemoDashboard({ authenticated = false, userEmail }: { authenticated?: boolean; userEmail?: string }) {
-  const store = createDemoStore(localStorage);
-  const [schoolId, setSchoolId] = useState(() => demoSchools.find(s => s.id === location.pathname.split('/')[2])?.id || localStorage.getItem('active-demo-school') || demoSchools[0].id);
+  const storage = localStorage;
+  const store = createDemoStore(storage);
+  const pageFromUrl = () => { const slug = location.pathname.replace(/\/+$/, '').split('/').pop(); return Object.keys(routes).find(key => routes[key] === slug) || 'home'; };
+  const [schoolId, setSchoolId] = useState(() => demoSchools.find(s => s.id === location.pathname.split('/')[2])?.id || storage.getItem(activeDemoSchoolKey) || demoSchools[0].id);
   const school = demoSchools.find(s => s.id === schoolId) || demoSchools[0];
   const [db, setDb] = useState<ReturnType<typeof seed> & { schoolProfile?: { timezone?: string } }>(() => store.load(school.id, seed));
   const timeZone = db.schoolProfile?.timezone || school.timeZone;
@@ -36,7 +36,7 @@ export function DemoDashboard({ authenticated = false, userEmail }: { authentica
   const [loggingOut, setLoggingOut] = useState(false);
   function navigate(next: string) { setPage(next); setDetail(null); setEditing(undefined); setConfirm(null); history.pushState(null, '', `/dashboard/${routes[next]}`); }
   useEffect(() => {
-    localStorage.setItem('active-demo-school', school.id);
+    storage.setItem(activeDemoSchoolKey, school.id);
     const next = store.load(school.id, seed);
     const nextZone = next.schoolProfile?.timezone || school.timeZone;
     setDb(next); setDate(new Intl.DateTimeFormat('sv-SE', { timeZone: nextZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())); setDetail(null); setEditing(undefined); setConfirm(null);
@@ -50,8 +50,9 @@ export function DemoDashboard({ authenticated = false, userEmail }: { authentica
   useEffect(() => {
     const reload = () => setDb(store.load(school.id, seed));
     const toast = (e: Event) => showToast((e as CustomEvent<string>).detail);
-    window.addEventListener('demo-data-changed', reload); window.addEventListener('demo-toast', toast);
-    return () => { window.removeEventListener('demo-data-changed', reload); window.removeEventListener('demo-toast', toast); };
+    const requestReset = () => { setDetail(null); setEditing(undefined); setConfirm('reset'); };
+    window.addEventListener('demo-data-changed', reload); window.addEventListener('demo-toast', toast); window.addEventListener('demo-request-reset', requestReset);
+    return () => { window.removeEventListener('demo-data-changed', reload); window.removeEventListener('demo-toast', toast); window.removeEventListener('demo-request-reset', requestReset); };
   }, [school.id]);
   function persist(next: typeof db) {
     try { store.save(school.id, next); setDb(next); window.dispatchEvent(new Event('demo-data-changed')); return true; }

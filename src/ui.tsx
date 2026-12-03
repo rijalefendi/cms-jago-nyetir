@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { isPublicDemoPath } from './demoStore.mjs';
 import { formatRupiahInput, parseRupiahInput } from './packagePricing.mjs';
 import { DatePicker } from './DatePicker';
 import { TimePicker } from './TimePicker';
@@ -542,13 +543,17 @@ export function FormModal({ title, desc, formName, fields, row, submitLabel, bus
   );
 }
 
-export const DemoNotice = () => (
-  <div className="demo-banner">
-    <Icon name="info" />
-    <p><strong>Mode demo — data simulasi.</strong> Nama murid, instruktur, unit, angka, dan jadwal di bawah hanya contoh tampilan. Data baru tersimpan lokal di browser ini; belum ada API, WhatsApp sync, atau konfirmasi nyata.</p>
-    <span className="demo-tag"><Icon name="check" extra="sm" /> SIMULASI</span>
-  </div>
-);
+export const DemoNotice = ({ ownerPreview = false }: { ownerPreview?: boolean }) => {
+  const ephemeral = isPublicDemoPath();
+  return (
+    <div className="demo-banner">
+      <Icon name="info" />
+      <p><strong>{ownerPreview ? 'Demo owner — data simulasi.' : 'Mode demo — data simulasi.'}</strong> {ephemeral ? 'Perubahan hanya berlaku selama tab ini dibuka. Daftar akun sekolah untuk menyimpan data nyata.' : 'Nama murid, instruktur, unit, angka, dan jadwal di bawah hanya contoh tampilan. Data baru tersimpan lokal di browser ini; belum ada API, WhatsApp sync, atau konfirmasi nyata.'}{ownerPreview && ' Menu Staf dan undangan tidak disimulasikan.'}</p>
+      {ephemeral && <Button sm icon="rotate" data-action="reset-demo" onClick={() => window.dispatchEvent(new CustomEvent('demo-request-reset'))}>Atur ulang demo</Button>}
+      <span className="demo-tag"><Icon name="check" extra="sm" /> SIMULASI</span>
+    </div>
+  );
+};
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export function showToast(message: string) {

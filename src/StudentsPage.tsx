@@ -1,7 +1,7 @@
 ﻿import React, { useEffect, useState } from 'react';
 import { instructorConfig, ResourceView, useTableState, type ResourceConfig, type Row } from './resource';
 import { Badge, Button, DemoNotice, FormModal, Icon, Modal, PageHeading, SearchSelect } from './ui';
-import { createDemoStore } from './demoStore.mjs';
+import { createDemoStore, getDemoStorage } from './demoStore.mjs';
 import { seed, isoDay } from './seed.mjs';
 import type { Api } from './auth';
 import { loadPages } from './loadPages';
@@ -14,7 +14,7 @@ const config: ResourceConfig = {
 };
 
 export function StudentsPage({ schoolId, timeZone = 'Asia/Makassar', api, onSchedule, onOpenPackages, onProgress }: { schoolId: string; timeZone?: string; api?: Api; onSchedule?: (student: Row, enrollmentId: string) => void; onOpenPackages?: () => void; onProgress?: (patch: { students?: boolean; packages?: boolean }) => void }) {
-  const [db, setDb] = useState(() => api ? { students: [], sessions: [] } : createDemoStore(localStorage).load(schoolId, seed));
+  const [db, setDb] = useState(() => api ? { students: [], sessions: [] } : createDemoStore(getDemoStorage()).load(schoolId, seed));
   const [items, setItems] = useState<Row[]>([]);
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState('');
@@ -48,7 +48,7 @@ export function StudentsPage({ schoolId, timeZone = 'Asia/Makassar', api, onSche
   const demoState = useTableState(`student-${schoolId}`, demoRows);
   const reload = () => setRevision(n => n + 1);
   useEffect(() => {
-    const changed = () => { if (!api) setDb(createDemoStore(localStorage).load(schoolId, seed)); reload(); };
+    const changed = () => { if (!api) setDb(createDemoStore(getDemoStorage()).load(schoolId, seed)); reload(); };
     window.addEventListener('demo-data-changed', changed);
     window.addEventListener('resources-reload', changed);
     return () => { window.removeEventListener('demo-data-changed', changed); window.removeEventListener('resources-reload', changed); };
@@ -135,7 +135,7 @@ export function StudentsPage({ schoolId, timeZone = 'Asia/Makassar', api, onSche
     ]} row={{ total: 4 }} submitLabel="Tambah murid" onClose={() => setEditing(undefined)} onSubmit={async (form, _image, setError) => {
       const values = form as typeof form & { phone: string; package: string; total: string };
       if (values.phone && !/^(?:62|0)8\d{8,12}$/.test(String(values.phone).replace(/\D/g, ''))) { setError('Nomor WhatsApp tidak sesuai format.'); return; }
-      const store = createDemoStore(localStorage), data = store.load(schoolId, seed);
+      const store = createDemoStore(getDemoStorage()), data = store.load(schoolId, seed);
       try { data.students.unshift({ id: `S${crypto.randomUUID()}`, name: form.name.trim(), phone: values.phone || '', package: values.package, total: Number(values.total), done: 0, status: 'Aktif' }); store.save(schoolId, data); window.dispatchEvent(new Event('demo-data-changed')); setEditing(undefined); }
       catch { setError('Gagal menyimpan data demo di browser.'); }
     }} />}
